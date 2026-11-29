@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>프로모션 코드함 · Logistics Library</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261004-01">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+  <style>
+/* 레이아웃: 위에 관리자 키·집계·보기 필터, 아래로 코드 한 줄씩(사용 체크, 코드, 메모, 복사·사용하러 가기·삭제), 맨 아래 붙여 넣어 추가. 사례 선별표와 같은 관리자 대장 형식. */
+:root {
+  --bg: #f5f7fa; --surface: #ffffff; --ink: #14233a; --muted: #5b6b80; --line: #dde3eb;
+  --accent: #1f5fae; --accent-soft: #e6eef9;
+  --ok: #1d7a4a; --ok-soft: #e3f3ea; --todo: #9a5b00; --todo-soft: #fdf0dc; --bad: #b3261e;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1621; --surface: #172131; --ink: #e6ecf4; --muted: #9aa8bb; --line: #2a3648;
+  --accent: #7fb0f0; --accent-soft: #1d2d45;
+  --ok: #6fcf97; --ok-soft: #16301f; --todo: #f2b45a; --todo-soft: #352611; --bad: #f28b82; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1621; --surface: #172131; --ink: #e6ecf4; --muted: #9aa8bb; --line: #2a3648;
+  --accent: #7fb0f0; --accent-soft: #1d2d45;
+  --ok: #6fcf97; --ok-soft: #16301f; --todo: #f2b45a; --todo-soft: #352611; --bad: #f28b82; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px }
+.wrap { max-width: 880px; margin: 0 auto; display: grid; gap: 14px }
+.home { color: var(--accent); text-decoration: none; font-size: 13px }
+h1 { font-size: 1.5rem; margin: 6px 0 4px; text-wrap: balance }
+h2 { font-size: 1rem; margin: 0 }
+.lead { margin: 0; color: var(--muted); max-width: 72ch }
+.keyform { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px }
+.keyform input { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); flex: 1 1 220px; min-width: 0 }
+.btn { font: inherit; font-size: 13.5px; display: inline-flex; align-items: center; height: 34px; padding: 0 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap }
+.btn:hover { border-color: var(--accent); color: var(--accent) }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600 }
+.btn.pri:hover { color: var(--surface); filter: brightness(1.08) }
+.btn.del { color: var(--muted) }
+.btn.del.arm { color: var(--bad); border-color: var(--bad); font-weight: 600 }
+.btn:disabled { opacity: .5; cursor: default }
+.logout { font: inherit; font-size: 12px; padding: 3px 10px; border: 1px solid var(--accent); border-radius: 8px; background: transparent; color: var(--accent); cursor: pointer; margin-left: 6px }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px }
+.counts { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; font-variant-numeric: tabular-nums }
+.pill { padding: 2px 10px; border-radius: 99px; font-weight: 600 }
+.pill.todo { background: var(--todo-soft); color: var(--todo) } .pill.ok { background: var(--ok-soft); color: var(--ok) }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; margin-left: auto }
+.seg button { font: inherit; font-size: 13px; padding: 5px 14px; border: 0; background: var(--surface); color: var(--muted); cursor: pointer }
+.seg button + button { border-left: 1px solid var(--line) }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600 }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.row { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--todo); border-radius: 8px; padding: 10px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 14px; align-items: center }
+.row.used { border-left-color: var(--ok) }
+.row.used .code { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px }
+.chk { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap }
+.chk input { width: 20px; height: 20px; accent-color: var(--ok); cursor: pointer }
+.st { min-width: 3.2em; color: var(--todo) } .row.used .st { color: var(--ok) }
+.mid { display: grid; gap: 4px; min-width: 0 }
+.code { font-family: var(--font-mono); font-weight: 600; font-size: 15px; letter-spacing: .03em; word-break: break-all }
+.sub { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); align-items: center }
+.memo { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid transparent; border-bottom-color: var(--line); border-radius: 4px; padding: 2px 6px; width: 11em; max-width: 100% }
+.memo:hover, .memo:focus { border-color: var(--line); background: var(--bg) }
+.acts { display: flex; flex-wrap: wrap; gap: 6px }
+.saved { font-size: 11.5px; color: var(--ok) } .saved.err { color: var(--bad) }
+.empty { padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px }
+.add { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px }
+.add p { margin: 0; font-size: 13px; color: var(--muted) }
+.add textarea { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-height: 110px; resize: vertical; width: 100% }
+.add .r { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.status, .note { font-size: 12.5px; color: var(--muted); margin: 0 }
+input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+@media (max-width: 600px) {
+  .row { grid-template-columns: auto minmax(0, 1fr) }
+  .acts { grid-column: 1 / -1 }
+  .seg { margin-left: 0 }
+}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="/">← Logistics Library</a>
+    <h1>프로모션 코드함</h1>
+    <p class="lead">Microsoft Store 프로모션 코드를 누가 받았는지, 썼는지 표시해 둡니다. 체크와 메모는 바로 저장됩니다. 코드는 관리자 키가 맞을 때만 불러오고 이 페이지에는 들어 있지 않습니다.</p>
+  </header>
+
+  <form class="keyform" id="keyform" hidden>
+    <label for="key">관리자 키</label>
+    <input type="password" id="key" autocomplete="current-password" placeholder="사례 선별표·용어 검수표와 같은 관리자 키">
+    <button type="submit" class="btn pri">열기</button>
+    <span class="status" id="keymsg" role="status"></span>
+  </form>
+
+  <div id="main" hidden style="display:grid;gap:14px">
+    <div class="bar">
+      <div class="counts" id="counts"></div>
+      <div class="seg" role="group" aria-label="보기">
+        <button type="button" data-f="all" aria-pressed="true">전체</button>
+        <button type="button" data-f="todo" aria-pressed="false">미사용</button>
+        <button type="button" data-f="used" aria-pressed="false">사용</button>
+      </div>
+    </div>
+    <ul class="list" id="list"></ul>
+    <section class="add" aria-labelledby="add-h">
+      <h2 id="add-h">붙여 넣어 추가</h2>
+      <p>파트너 센터에서 내려받은 표를 머리글째 그대로 붙여 넣거나, 코드만 한 줄에 하나씩 붙여 넣으세요. 이미 있는 코드는 건너뜁니다. Redeemed 칸에 "내꺼"처럼 글자를 적어 두셨으면 메모로 넣고 사용으로 표시합니다.</p>
+      <textarea id="paste" spellcheck="false" aria-label="붙여 넣을 내용" placeholder="Product name&#9;Order name&#9;Promotional code&#9;…&#10;remove_ads&#9;FamilyFriends202611&#9;XXXXX-XXXXX-XXXXX-XXXXX-XXXXX&#9;…"></textarea>
+      <div class="r"><button type="button" class="btn pri" id="addBtn">추가</button><span class="status" id="addMsg" role="status"></span></div>
+    </section>
+  </div>
+  <p class="status" id="status">관리자 키를 넣으면 목록이 열립니다.</p>
+</div>
+<script>
+(() => {
+  // 관리자 전용 프로모션 코드함. 사례 선별표와 같은 관리자 키로 Supabase RPC(get/save/add/delete_promo_code…)를 부른다.
+  const RPC = 'https://yihsukyedtlsdbexthlu.supabase.co/rest/v1/rpc/';
+  const API_KEY = 'sb_publishable_vgcDAWoOJRD8Xvp2p4Ew9A_exTmzuXM';
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} },
+    del: k => { try { localStorage.removeItem(k); } catch (_) {} }
+  };
+  const $ = id => document.getElementById(id);
+  let key = store.get('ll-admin-key'), rows = [], filter = store.get('ll-promo-filter') || 'all';
+
+  async function rpc(name, body) {
+    const res = await fetch(RPC + name, { method: 'POST', headers: { apikey: API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((data && data.message) || ('HTTP ' + res.status));
+    return data;
+  }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  function render() {
+    const used = rows.filter(r => r.used).length;
+    const c = $('counts'); c.textContent = '';
+    c.append(el('span', 'pill todo', '미사용 ' + (rows.length - used)), el('span', 'pill ok', '사용 ' + used));
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === filter)));
+    const list = $('list'); list.textContent = '';
+    const shown = rows.filter(r => filter === 'all' || (filter === 'used') === r.used);
+    if (!shown.length) {
+      list.append(el('li', 'empty', !rows.length ? '아직 코드가 없습니다. 아래 칸에 붙여 넣어 추가하세요.' : filter === 'todo' ? '남은 코드가 없습니다.' : '아직 사용한 코드가 없습니다.'));
+      return;
+    }
+    shown.forEach(r => list.append(rowEl(r)));
+  }
+
+  function rowEl(r) {
+    const li = el('li', 'row' + (r.used ? ' used' : ''));
+    const lab = el('label', 'chk'), cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.id = 'u-' + r.code; cb.checked = r.used; cb.setAttribute('aria-label', r.code + ' 사용함');
+    lab.append(cb, el('span', 'st', r.used ? '사용' : '미사용'));
+    const mid = el('div', 'mid'); mid.append(el('div', 'code', r.code));
+    const sub = el('div', 'sub');
+    const memo = document.createElement('input');
+    memo.className = 'memo'; memo.id = 'm-' + r.code; memo.value = r.memo || ''; memo.placeholder = '누구 것인지 메모'; memo.maxLength = 60; memo.setAttribute('aria-label', r.code + ' 메모');
+    const saved = el('span', 'saved');
+    sub.append(memo);
+    if (r.used && r.used_at) sub.append(el('span', null, '사용 표시 ' + r.used_at));
+    const info = [r.product, r.order_name, r.start_date].filter(Boolean).join(' · ');
+    if (info) sub.append(el('span', null, info));
+    sub.append(saved);
+    mid.append(sub);
+    const acts = el('div', 'acts');
+    const cp = el('button', 'btn', '코드 복사'); cp.type = 'button';
+    cp.onclick = () => {
+      const ok = () => { cp.textContent = '복사됨'; setTimeout(() => { cp.textContent = '코드 복사'; }, 1500); };
+      const sel = () => { const s = getSelection(), g = document.createRange(); g.selectNodeContents(li.querySelector('.code')); s.removeAllRanges(); s.addRange(g); saved.className = 'saved'; saved.textContent = '선택해 두었습니다. Ctrl+C로 복사하세요.'; };
+      try { navigator.clipboard.writeText(r.code).then(ok, sel); } catch (_) { sel(); }
+    };
+    const go = el('a', 'btn', '사용하러 가기');
+    go.href = 'https://go.microsoft.com/fwlink/?LinkId=532540&mstoken=' + encodeURIComponent(r.code); go.target = '_blank'; go.rel = 'noopener';
+    const del = el('button', 'btn del', '삭제'); del.type = 'button';
+    del.onclick = async () => {
+      if (!del.classList.contains('arm')) { del.classList.add('arm'); del.textContent = '정말 삭제'; setTimeout(() => { del.classList.remove('arm'); del.textContent = '삭제'; }, 3000); return; }
+      del.disabled = true;
+      try { await rpc('delete_promo_code', { p_secret: key, p_code: r.code }); rows = rows.filter(x => x !== r); render(); }
+      catch (e) { del.disabled = false; saved.className = 'saved err'; saved.textContent = '삭제하지 못했습니다: ' + e.message; }
+    };
+    acts.append(cp, go, del);
+
+    async function save() {
+      saved.className = 'saved'; saved.textContent = '저장 중…';
+      try {
+        const n = await rpc('save_promo_code', { p_secret: key, p_code: r.code, p_used: cb.checked, p_memo: memo.value.trim() });
+        Object.assign(r, n); render();
+      } catch (e) { saved.className = 'saved err'; saved.textContent = '저장하지 못했습니다: ' + e.message; }
+    }
+    cb.addEventListener('change', save);
+    memo.addEventListener('change', save);
+    li.append(lab, mid, acts);
+    return li;
+  }
+
+  // 붙여 넣기: 파트너 센터 내보내기(탭 구분, 머리글 있음/없음) 또는 코드만
+  const CODE = /\b[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}\b/;
+  const isoDate = s => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s || ''); return m && m[3] !== '0001' ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : ''; };
+  function parse(text) {
+    let cols = null; const out = [];
+    text.split(/\r?\n/).filter(l => l.trim()).forEach(line => {
+      const cells = line.split('\t').map(c => c.trim()), low = cells.map(c => c.toLowerCase());
+      if (low.includes('promotional code')) { cols = {}; low.forEach((c, i) => { cols[c] = i; }); return; }
+      const m = CODE.exec(line.toUpperCase()); if (!m) return;
+      const get = k => (cols && cells.length > 1 && cols[k] != null ? cells[cols[k]] || '' : '');
+      const red = get('redeemed'); let used = false, memo = get('given to');
+      if (red && red !== '0') { if (/^\d+$/.test(red)) used = +red > 0; else { used = true; memo = memo || red; } }
+      out.push({ code: m[0], code_id: get('code id'), product: get('product name'), order_name: get('order name'), start_date: isoDate(get('start date')), used, memo });
+    });
+    return out;
+  }
+  $('addBtn').onclick = async () => {
+    const msg = $('addMsg'), got = parse($('paste').value);
+    if (!got.length) { msg.textContent = '코드를 찾지 못했습니다. XXXXX-XXXXX-XXXXX-XXXXX-XXXXX 형태가 들어 있는지 확인해 주세요.'; return; }
+    const uniq = [...new Map(got.map(r => [r.code, r])).values()];
+    $('addBtn').disabled = true; msg.textContent = '추가하는 중…';
+    try {
+      const n = await rpc('add_promo_codes', { p_secret: key, p_rows: uniq });
+      const skip = got.length - n;
+      msg.textContent = `${n}개 추가` + (skip ? `, ${skip}개는 이미 있어 건너뜀` : '') + '.';
+      $('paste').value = '';
+      await load(true);
+    } catch (e) { msg.textContent = '추가하지 못했습니다: ' + e.message; }
+    $('addBtn').disabled = false;
+  };
+
+  document.querySelector('.seg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    filter = b.dataset.f; store.set('ll-promo-filter', filter); render();
+  });
+
+  async function load(quiet) {
+    if (!quiet) $('status').textContent = '목록을 불러오는 중입니다.';
+    try {
+      rows = await rpc('get_promo_codes', { p_secret: key });
+      store.set('ll-admin-key', key);
+      $('keyform').hidden = true; $('main').hidden = false;
+      $('status').innerHTML = '코드 ' + rows.length + '개 · 바꾸면 바로 저장됩니다.<button type="button" class="logout" id="logout">키 지우기</button>';
+      $('logout').onclick = () => { store.del('ll-admin-key'); location.reload(); };
+      render();
+    } catch (e) {
+      if (/not allowed/.test(e.message)) { store.del('ll-admin-key'); key = null; }
+      $('keyform').hidden = false; $('main').hidden = true;
+      $('keymsg').textContent = /not allowed/.test(e.message) ? '키가 맞지 않습니다.'
+        : /get_promo_codes|schema cache|does not exist/.test(e.message) ? '코드 저장소가 아직 준비되지 않았습니다 (SQL 적용 전).' : '불러오지 못했습니다: ' + e.message;
+      $('status').textContent = '관리자 키를 넣으면 목록이 열립니다.';
+    }
+  }
+  $('keyform').addEventListener('submit', e => { e.preventDefault(); key = $('key').value.trim(); if (key) load(); });
+  if (key) load(); else $('keyform').hidden = false;
+})();
+</script>
+</body>
+</html>
