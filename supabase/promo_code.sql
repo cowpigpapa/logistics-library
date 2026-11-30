@@ -12,6 +12,10 @@ create table if not exists public.promo_code (
   created_at timestamptz not null default now(),
   updated_at timestamptz
 );
+-- 2026-11-30: 온하루 자체 광고 제거 코드(ONHARU-XXXX-XXXX-XXXX-XXXX)도 받는다. 이미 만든 표에는 아래 두 줄만 실행하면 된다.
+alter table public.promo_code drop constraint if exists promo_code_code_check;
+alter table public.promo_code add constraint promo_code_code_check
+  check (code ~ '^([A-Z0-9]{5}(-[A-Z0-9]{5}){4}|ONHARU-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})$');
 alter table public.promo_code enable row level security;
 revoke all on public.promo_code from anon, authenticated;
 

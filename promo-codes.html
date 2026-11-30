@@ -84,7 +84,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
   <header>
     <a class="home" href="/">← Logistics Library</a>
     <h1>프로모션 코드함</h1>
-    <p class="lead">Microsoft Store 프로모션 코드를 누가 받았는지, 썼는지 표시해 둡니다. 체크와 메모는 바로 저장됩니다. 코드는 관리자 키가 맞을 때만 불러오고 이 페이지에는 들어 있지 않습니다.</p>
+    <p class="lead">Microsoft Store 프로모션 코드와 온하루 광고 제거 코드를 누가 받았는지, 썼는지 표시해 둡니다. 체크와 메모는 바로 저장됩니다. 코드는 관리자 키가 맞을 때만 불러오고 이 페이지에는 들어 있지 않습니다.</p>
   </header>
 
   <form class="keyform" id="keyform" hidden>
@@ -106,7 +106,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
     <ul class="list" id="list"></ul>
     <section class="add" aria-labelledby="add-h">
       <h2 id="add-h">붙여 넣어 추가</h2>
-      <p>파트너 센터에서 내려받은 표를 머리글째 그대로 붙여 넣거나, 코드만 한 줄에 하나씩 붙여 넣으세요. 이미 있는 코드는 건너뜁니다. Redeemed 칸에 "내꺼"처럼 글자를 적어 두셨으면 메모로 넣고 사용으로 표시합니다.</p>
+      <p>파트너 센터에서 내려받은 표를 머리글째 그대로 붙여 넣거나, 코드만 한 줄에 하나씩 붙여 넣으세요. 이미 있는 코드는 건너뜁니다. Redeemed 칸에 "내꺼"처럼 글자를 적어 두셨으면 메모로 넣고 사용으로 표시합니다. 온하루 코드(ONHARU-XXXX-XXXX-XXXX-XXXX) 파일도 그대로 붙여 넣으면 됩니다.</p>
       <textarea id="paste" spellcheck="false" aria-label="붙여 넣을 내용" placeholder="Product name&#9;Order name&#9;Promotional code&#9;…&#10;remove_ads&#9;FamilyFriends202611&#9;XXXXX-XXXXX-XXXXX-XXXXX-XXXXX&#9;…"></textarea>
       <div class="r"><button type="button" class="btn pri" id="addBtn">추가</button><span class="status" id="addMsg" role="status"></span></div>
     </section>
@@ -132,6 +132,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
     if (!res.ok) throw new Error((data && data.message) || ('HTTP ' + res.status));
     return data;
   }
+  const ONHARU_LABEL = 'ONHARU 코드', isOnharu = c => /^ONHARU-/.test(c || '');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   function render() {
@@ -171,8 +172,10 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
       const sel = () => { const s = getSelection(), g = document.createRange(); g.selectNodeContents(li.querySelector('.code')); s.removeAllRanges(); s.addRange(g); saved.className = 'saved'; saved.textContent = '선택해 두었습니다. Ctrl+C로 복사하세요.'; };
       try { navigator.clipboard.writeText(r.code).then(ok, sel); } catch (_) { sel(); }
     };
-    const go = el('a', 'btn', '사용하러 가기');
-    go.href = 'https://go.microsoft.com/fwlink/?LinkId=532540&mstoken=' + encodeURIComponent(r.code); go.target = '_blank'; go.rel = 'noopener';
+    // 온하루 코드는 Microsoft 사용 창이 아니라 온하루 앱에 직접 넣는다
+    if (isOnharu(r.code)) sub.insertBefore(el('span', null, '온하루 앱 설정 › 일반 › 광고 제거 › 받은 코드에 입력'), saved);
+    const go = isOnharu(r.code) ? null : el('a', 'btn', '사용하러 가기');
+    if (go) { go.href = 'https://go.microsoft.com/fwlink/?LinkId=532540&mstoken=' + encodeURIComponent(r.code); go.target = '_blank'; go.rel = 'noopener'; }
     const del = el('button', 'btn del', '삭제'); del.type = 'button';
     del.onclick = async () => {
       if (!del.classList.contains('arm')) { del.classList.add('arm'); del.textContent = '정말 삭제'; setTimeout(() => { del.classList.remove('arm'); del.textContent = '삭제'; }, 3000); return; }
@@ -180,7 +183,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
       try { await rpc('delete_promo_code', { p_secret: key, p_code: r.code }); rows = rows.filter(x => x !== r); render(); }
       catch (e) { del.disabled = false; saved.className = 'saved err'; saved.textContent = '삭제하지 못했습니다: ' + e.message; }
     };
-    acts.append(cp, go, del);
+    acts.append(...[cp, go, del].filter(Boolean));
 
     async function save() {
       saved.className = 'saved'; saved.textContent = '저장 중…';
@@ -196,24 +199,31 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
   }
 
   // 붙여 넣기: 파트너 센터 내보내기(탭 구분, 머리글 있음/없음) 또는 코드만
-  const CODE = /\b[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}\b/;
+  // Microsoft Store 코드(XXXXX-…, 5자×5) 또는 온하루 자체 코드(ONHARU-XXXX-XXXX-XXXX-XXXX)
+  const CODE = /\bONHARU(?:-[A-Z0-9]{4}){4}\b|\b[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}\b/;
   const isoDate = s => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s || ''); return m && m[3] !== '0001' ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : ''; };
   function parse(text) {
     let cols = null; const out = [];
-    text.split(/\r?\n/).filter(l => l.trim()).forEach(line => {
+    text.split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith('#')).forEach(line => {
       const cells = line.split('\t').map(c => c.trim()), low = cells.map(c => c.toLowerCase());
       if (low.includes('promotional code')) { cols = {}; low.forEach((c, i) => { cols[c] = i; }); return; }
       const m = CODE.exec(line.toUpperCase()); if (!m) return;
       const get = k => (cols && cells.length > 1 && cols[k] != null ? cells[cols[k]] || '' : '');
       const red = get('redeemed'); let used = false, memo = get('given to');
       if (red && red !== '0') { if (/^\d+$/.test(red)) used = +red > 0; else { used = true; memo = memo || red; } }
+      if (isOnharu(m[0])) {
+        // 온하루 코드 파일: 번호<TAB>코드<TAB>(받은 사람: 이름)
+        const who = cells.map(c => /^\(?\s*받은 사람\s*:\s*(.*?)\s*\)?$/.exec(c)).find(Boolean);
+        out.push({ code: m[0], code_id: /^\d+$/.test(cells[0]) ? cells[0] : '', product: ONHARU_LABEL, order_name: '', start_date: '', used: false, memo: memo || (who ? who[1] : '') });
+        return;
+      }
       out.push({ code: m[0], code_id: get('code id'), product: get('product name'), order_name: get('order name'), start_date: isoDate(get('start date')), used, memo });
     });
     return out;
   }
   $('addBtn').onclick = async () => {
     const msg = $('addMsg'), got = parse($('paste').value);
-    if (!got.length) { msg.textContent = '코드를 찾지 못했습니다. XXXXX-XXXXX-XXXXX-XXXXX-XXXXX 형태가 들어 있는지 확인해 주세요.'; return; }
+    if (!got.length) { msg.textContent = '코드를 찾지 못했습니다. XXXXX-XXXXX-XXXXX-XXXXX-XXXXX 또는 ONHARU-XXXX-XXXX-XXXX-XXXX 형태가 들어 있는지 확인해 주세요.'; return; }
     const uniq = [...new Map(got.map(r => [r.code, r])).values()];
     $('addBtn').disabled = true; msg.textContent = '추가하는 중…';
     try {
