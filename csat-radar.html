@@ -172,10 +172,6 @@ td.top{outline:2px solid var(--text-1);outline-offset:-2px;font-weight:700}
   <details class="more"><summary id="gridTitle"></summary><div class="inner">
     <div class="grid" id="grid"></div>
   </div></details>
-  <details class="more"><summary id="bestTitle"></summary><div class="inner">
-    <table class="best" id="bestTbl"></table>
-    <p class="hint" id="bestNote"></p>
-  </div></details>
   <details class="more"><summary>보는 법·자료 설명</summary><div class="inner">
   <p class="foot" id="foot"></p>
 </div></details>
@@ -433,23 +429,6 @@ function render(){
   $('clearSel').hidden = !st.multi;
   $('resetSelBtn').textContent = st.multi ? '1위·최하위로' : '1위로';
   $('selCount').textContent = !st.multi ? (chosen.length ? `${orgs().findIndex(o=>o.name in st.sel)+1} / ${orgs().length}` : '표에서 조직 이름을 누르세요.') : chosen.length ? `${chosen.length}개 선택` : '선택한 조직이 없습니다. 표에서 조직 이름을 누르세요.';
-
-  // 항목별 1위·최하위
-  $('bestTitle').textContent = `항목별 ${m.best[0]} · ${m.best[1]} 보기`;
-  const pool = list.filter(o=>st.small || effN(o)>=SMALL_N);
-  const show = v => st.mode==='now' ? fmt(v) : st.mode==='comp' ? (v==null?'–':v.toFixed(0)) : sgn(v);
-  let rows = `<tr><th>항목</th><th colspan="2">${m.best[0]}</th><th colspan="2">${m.best[1]}</th></tr>`;
-  [-1, ...cats.map((_,i)=>i)].forEach(i=>{
-    const ok = pool.map(o=>({o, v:cell(o,i).val})).filter(x=>x.v!=null);
-    if (!ok.length) return;
-    const top = ok.reduce((a,b)=>b.v>a.v?b:a), low = ok.reduce((a,b)=>b.v<a.v?b:a);
-    const allv = cell(all,i).val;
-    rows += `<tr><td>${i<0?'<b>종합</b>':esc(shortCat(cats[i].name))}<br><span class="hint">전체 ${show(allv)}</span></td>
-      <td>${esc(top.o.name)}</td><td class="num">${show(top.v)}</td><td>${esc(low.o.name)}</td><td class="num">${show(low.v)}</td></tr>`;
-  });
-  $('bestTbl').innerHTML = rows;
-  $('bestNote').textContent = (st.small ? '응답 5명 미만 조직도 포함했습니다. 응답이 적으면 점수가 크게 흔들립니다.' : '응답 5명 이상 조직만 비교했습니다.') +
-    (m.cmpPerOrg ? ' 비교 대상(전년·경쟁사) 응답 수도 5명 이상이어야 합니다.' : '');
 
   // 점수표
   $('heatTitle').innerHTML = `${m.heat} <span class="hint">${m.heatHint}</span>`;
