@@ -86,6 +86,9 @@ table.heat tr.row{cursor:pointer}
 table.heat tr.row:hover td:first-child{text-decoration:underline}
 table.heat tr.small td{opacity:.5}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid var(--line);vertical-align:-1px}
+.barLabel{color:var(--text-3);font-size:12.5px}
+.seg.cat button small{color:inherit;opacity:.65;font-size:11px}
+.seg.cat button[aria-pressed="true"]{background:var(--s3);color:#fff}
 .sel{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text-1)}
 table.heat th.catTh{cursor:pointer;color:var(--accent)}
 table.heat th.catTh:hover{text-decoration:underline}
@@ -136,7 +139,10 @@ td.top{outline:2px solid var(--text-1);outline-offset:-2px;font-weight:700}
     <div class="seg mode" id="modeSeg"></div>
     <div class="seg" id="bizSeg"></div>
     <div class="seg" id="lvlSeg"></div>
-    <label class="chk">항목 <select id="catSel" class="sel"></select></label>
+  </div>
+  <div class="bar">
+    <span class="barLabel">항목</span>
+    <div class="seg cat" id="catSeg"></div>
     <label class="chk"><input type="checkbox" id="smallChk"> 응답 5명 미만도</label>
   </div>
   <p class="modeDesc" id="modeDesc"></p>
@@ -250,8 +256,8 @@ const orgs = () => orgsAll().filter(o=>mainOf(o) && (st.small || effN(o)>=SMALL_
 
 function segs(){
   const base = DATA[st.biz];
-  $('catSel').innerHTML = `<option value="">대분류 ${base.cats.length}개</option>` +
-    base.cats.map((c,i)=>`<option value="${i}"${st.cat===i?' selected':''}>${esc(shortCat(c.name))} 세부 문항 (${c.subs.length})</option>`).join('');
+  $('catSeg').innerHTML = `<button data-c="" aria-pressed="${st.cat==null}">대분류 전체</button>` +
+    base.cats.map((c,i)=>`<button data-c="${i}" aria-pressed="${st.cat===i}">${esc(shortCat(c.name))} <small>${c.subs.length}</small></button>`).join('');
   $('modeSeg').innerHTML = Object.entries(MODES).map(([k,m])=>`<button data-k="${k}" aria-pressed="${st.mode===k}">${m.label}</button>`).join('');
   $('bizSeg').innerHTML = BIZ.map(b=>`<button data-k="${b.k}" aria-pressed="${st.biz===b.k}">${b.label}</button>`).join('');
   $('lvlSeg').innerHTML = LVLS.map(b=>`<button data-k="${b.k}" aria-pressed="${st.lvl===b.k}">${b.label}</button>`).join('');
@@ -260,7 +266,7 @@ $('modeSeg').onclick = e => { const k=e.target.dataset.k; if(!k||k===st.mode) re
 $('bizSeg').onclick = e => { const k=e.target.dataset.k; if(!k||k===st.biz) return; st.biz=k; st.cat=null; resetSel(); render(); };
 $('lvlSeg').onclick = e => { const k=e.target.dataset.k; if(!k||k===st.lvl) return; st.lvl=k; resetSel(); render(); };
 $('smallChk').onchange = e => { st.small=e.target.checked; resetSel(); render(); };
-$('catSel').onchange = e => { setCat(e.target.value===''?null:+e.target.value); };
+$('catSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c===''?null:+b.dataset.c; if (c!==st.cat) setCat(c); };
 function setCat(c){ st.cat = c; resetSel(); render(); }
 
 // 기본 선택: 지금 보기 기준 종합(세부 문항이면 그 대분류 점수) 1위와 최하위
