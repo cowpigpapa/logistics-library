@@ -43,20 +43,27 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text-1);font:14px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif}
-.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:22px;margin:0 0 4px}
-.sub{color:var(--text-2);margin:0 0 18px}
-.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:10px}
+.wrap{max-width:1440px;margin:0 auto;padding:14px 16px 40px}
+h1{font-size:19px;margin:2px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:6px}
 .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
-.seg button{border:0;background:none;color:var(--text-2);padding:7px 13px;font:inherit;cursor:pointer}
+.seg button{border:0;background:none;color:var(--text-2);padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .seg.mode button[aria-pressed="true"]{background:var(--text-1);color:var(--surface)}
 label.chk{color:var(--text-2);display:inline-flex;gap:6px;align-items:center;cursor:pointer}
-.modeDesc{color:var(--text-2);font-size:13px;margin:0 0 16px;min-height:20px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
-.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
-@media (max-width:860px){.split{grid-template-columns:1fr}}
-h2{font-size:15px;margin:0 0 10px}
+.modeDesc{color:var(--text-2);font-size:12.5px;margin:0 0 10px;min-height:19px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+/* 스플릿: 왼쪽 레이더, 오른쪽 점수표. 둘 다 한 화면 높이 안에 들어가게 */
+.split{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:12px;margin-bottom:12px;align-items:start}
+#bigRadar svg{display:block;max-height:calc(100vh - 290px);min-height:300px;margin:0 auto}
+.heatCard .tablewrap{max-height:calc(100vh - 250px);min-height:300px;overflow:auto}
+table.heat thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+@media (max-width:980px){.split{grid-template-columns:1fr}#bigRadar svg,.heatCard .tablewrap{max-height:none}}
+h2{font-size:14px;margin:0 0 8px}
+details.more{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.more>summary{cursor:pointer;padding:11px 14px;font-weight:600;font-size:14px;list-style-position:inside}
+details.more>summary:hover{color:var(--accent)}
+details.more>.inner{padding:0 14px 14px}
 .hint{color:var(--text-3);font-size:12px;font-weight:400}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 0}
 .legend span{display:inline-flex;align-items:center;gap:6px;color:var(--text-2);font-size:13px}
@@ -69,10 +76,10 @@ svg text{fill:var(--text-2);font-size:12px}
 .best td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tag{display:inline-block;font-size:11px;color:var(--text-3);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
 .tablewrap{overflow-x:auto}
-table.heat{border-collapse:separate;border-spacing:2px;width:100%;font-size:13px}
-table.heat th{color:var(--text-3);font-weight:500;padding:6px;text-align:center;vertical-align:bottom;min-width:76px}
-table.heat th:first-child{text-align:left;min-width:160px}
-table.heat td{padding:5px 6px;text-align:center;border-radius:4px;font-variant-numeric:tabular-nums;color:var(--text-1);line-height:1.25}
+table.heat{border-collapse:separate;border-spacing:2px;width:100%;font-size:12.5px}
+table.heat th{color:var(--text-3);font-weight:500;padding:4px;text-align:center;vertical-align:bottom;min-width:54px;font-size:11.5px;line-height:1.25}
+table.heat th:first-child{text-align:left;min-width:120px}
+table.heat td{padding:4px 5px;text-align:center;border-radius:4px;font-variant-numeric:tabular-nums;color:var(--text-1);line-height:1.2}
 table.heat td small{display:block;color:var(--text-2);font-size:11px}
 table.heat td:first-child{text-align:left;background:none;white-space:nowrap}
 table.heat tr.row{cursor:pointer}
@@ -100,6 +107,8 @@ td.top{outline:2px solid var(--text-1);outline-offset:-2px;font-weight:700}
 .btn.pri:hover{color:#fff;filter:brightness(1.08)}
 .status{font-size:12.5px;color:var(--text-2);margin:0}
 .toprow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.toprow h1{margin:0}
+.toprow .btn{height:30px;font-size:13px}
 [hidden]{display:none!important}
 .foot{color:var(--text-3);font-size:12px;margin-top:20px;line-height:1.7}
 </style>
@@ -119,41 +128,37 @@ td.top{outline:2px solid var(--text-1);outline-offset:-2px;font-weight:700}
   </form>
   <p class="status" id="status"></p>
   <div id="app" hidden>
-  <p class="sub">평가 항목(대분류)마다 조직 점수를 꼭짓점에 찍었습니다. 바깥으로 넓게 퍼질수록 점수가 높습니다.</p>
-
   <div class="bar">
     <div class="seg mode" id="modeSeg"></div>
-  </div>
-  <div class="bar">
     <div class="seg" id="bizSeg"></div>
     <div class="seg" id="lvlSeg"></div>
-    <label class="chk"><input type="checkbox" id="smallChk"> 응답 5명 미만도 보기</label>
+    <label class="chk"><input type="checkbox" id="smallChk"> 응답 5명 미만도</label>
   </div>
   <p class="modeDesc" id="modeDesc"></p>
 
   <div class="split">
     <div class="card">
-      <h2>겹쳐 보기 <span class="hint">아래 표나 카드에서 조직을 누르면 넣고 뺄 수 있습니다 (최대 3개)</span></h2>
+      <h2>겹쳐 보기 <span class="hint">오른쪽 표에서 조직 이름을 누르면 넣고 뺍니다 (최대 3개)</span></h2>
       <div id="bigRadar"></div>
       <div class="legend" id="legend"></div>
     </div>
-    <div class="card">
-      <h2 id="bestTitle"></h2>
-      <table class="best" id="bestTbl"></table>
-      <p class="hint" id="bestNote"></p>
+    <div class="card heatCard">
+      <h2 id="heatTitle"></h2>
+      <div class="scale" id="scale"></div>
+      <div class="tablewrap"><table class="heat" id="heat"></table></div>
     </div>
   </div>
 
-  <div class="card" style="margin-bottom:16px">
-    <h2 id="heatTitle"></h2>
-    <div class="scale" id="scale"></div>
-    <div class="tablewrap"><table class="heat" id="heat"></table></div>
-  </div>
-
-  <h2 id="gridTitle"></h2>
-  <div class="grid" id="grid"></div>
-
+  <details class="more"><summary id="bestTitle"></summary><div class="inner">
+    <table class="best" id="bestTbl"></table>
+    <p class="hint" id="bestNote"></p>
+  </div></details>
+  <details class="more"><summary id="gridTitle"></summary><div class="inner">
+    <div class="grid" id="grid"></div>
+  </div></details>
+  <details class="more"><summary>보는 법·자료 설명</summary><div class="inner">
   <p class="foot" id="foot"></p>
+</div></details>
   </div>
 </div>
 <div id="tip"></div>
@@ -338,7 +343,7 @@ function render(){
   $('legend').innerHTML = leg.join('');
 
   // 항목별 1위·최하위
-  $('bestTitle').textContent = `항목별 ${m.best[0]} · ${m.best[1]}`;
+  $('bestTitle').textContent = `항목별 ${m.best[0]} · ${m.best[1]} 보기`;
   const pool = list.filter(o=>st.small || effN(o)>=SMALL_N);
   const show = v => st.mode==='now' ? fmt(v) : st.mode==='comp' ? (v==null?'–':v.toFixed(0)) : sgn(v);
   let rows = `<tr><th>항목</th><th colspan="2">${m.best[0]}</th><th colspan="2">${m.best[1]}</th></tr>`;
@@ -365,17 +370,17 @@ function render(){
     const top = st.mode!=='cyoy' && o.lvl!=='전체' && v!=null && v===colTop[j] && effN(o)>=SMALL_N;
     return `<td class="${top?'top':''}" style="background:${cellColor(v)}" data-tip="${esc(tipTxt)}">${txt}${c.sub?`<small>${esc(c.sub)}</small>`:''}</td>`;
   };
-  const head = `<tr><th>조직 (응답 수)</th><th>종합</th>${cats.map(c=>`<th>${esc(shortCat(c.name))}</th>`).join('')}</tr>`;
+  const head = `<thead><tr><th>조직 (응답 수)</th><th>종합</th>${cats.map(c=>`<th>${esc(shortCat(c.name))}</th>`).join('')}</tr></thead>`;
   const rowOf = (o, isAll) => {
     const on = o.name in st.sel, col = on ? css(SLOTS[st.sel[o.name]]) : 'transparent';
     const n = effN(o), small = !isAll && n<SMALL_N;
     return `<tr class="row${small?' small':''}" data-name="${esc(o.name)}"><td><span class="dot" style="background:${col}"></span>${isAll?'<b>전체</b>':esc(o.name)} <span class="hint">(${n})</span>${small?'<span class="tag">소표본</span>':''}</td>`+
       [-1, ...cats.map((_,i)=>i)].map((i,j)=>td(o,i,j)).join('') + '</tr>';
   };
-  $('heat').innerHTML = head + rowOf(all, true) + list.map(o=>rowOf(o,false)).join('');
+  $('heat').innerHTML = head + '<tbody>' + rowOf(all, true) + list.map(o=>rowOf(o,false)).join('') + '</tbody>';
 
   // 카드 그리드
-  $('gridTitle').innerHTML = `조직별 모양 한눈에 보기 <span class="hint">${st.mode==='now'?'종합 점수':st.mode==='comp'?'종합 경쟁지수':'종합 점수 변화'} 높은 순 · 실선 ${m.solid}, 점선 ${m.dash}</span>`;
+  $('gridTitle').innerHTML = `조직별 모양 한눈에 보기 (카드 ${list.length}개) <span class="hint">${st.mode==='now'?'종합 점수':st.mode==='comp'?'종합 경쟁지수':'종합 점수 변화'} 높은 순 · 실선 ${m.solid}, 점선 ${m.dash}</span>`;
   $('grid').innerHTML = list.map(o=>{
     const on = o.name in st.sel, col = on ? css(SLOTS[st.sel[o.name]]) : css('--s1');
     const a = mainOf(o), b = cmpOf(o), c = cell(o,-1), n = effN(o);
@@ -388,7 +393,7 @@ function render(){
     </div>`;
   }).join('');
 
-  $('foot').innerHTML = `자료: 26년 LX판토스 고객만족도 조사 탑라인(261104), ${esc(D().sheet)} 시트의 만족도·경쟁사 만족도·경쟁지수·전년 만족도·전년 경쟁사 만족도 칸. 점수는 100점 환산입니다.<br>
+  $('foot').innerHTML = `평가 항목(대분류)마다 조직 점수를 꼭짓점에 찍었습니다. 바깥으로 넓게 퍼질수록 점수가 높습니다.<br>자료: 26년 LX판토스 고객만족도 조사 탑라인(261104), ${esc(D().sheet)} 시트의 만족도·경쟁사 만족도·경쟁지수·전년 만족도·전년 경쟁사 만족도 칸. 점수는 100점 환산입니다.<br>
     차트 중심은 ${MIN}점, 바깥 테두리는 100점이고 선 간격은 10점입니다. 차이가 잘 보이도록 중심을 화면에 나온 최저점 근처로 잡았기 때문에 넓이 차이가 실제보다 크게 보입니다.<br>
     경쟁사 점수는 경쟁사도 함께 평가한 고객만 답한 것이라 응답 수가 우리 점수보다 적습니다. 경쟁지수는 엑셀에 계산된 값을 그대로 썼습니다.<br>
     전년 점수는 올해와 조직 이름이 같은 줄을 비교한 것입니다. 조직 개편으로 이름이 바뀐 곳은 "비교 자료 없음"으로 나옵니다.`;
