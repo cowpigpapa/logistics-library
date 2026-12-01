@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>고객만족도 레이더 · Logistics Library</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f3f0; --surface:#fcfcfb; --line:#e3e1dc; --grid:#dcdad4;
+  --text-1:#0b0b0b; --text-2:#52514e; --text-3:#8a8883;
+  --ref:#7d7b76; --accent:#2a78d6;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --seq-0:#f2f7fd; --seq-1:#cde2fb; --seq-2:#9ec5f4; --seq-3:#6da7ec; --seq-4:#3987e5;
+  --mid:#f0efec;
+  --pos-1:#e1edfc; --pos-2:#b7d3f6; --pos-3:#86b6ef; --pos-4:#5598e7;
+  --neg-1:#fbe9e7; --neg-2:#f6c4bf; --neg-3:#ee9893; --neg-4:#e56c69;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121211; --surface:#1a1a19; --line:#2c2c2a; --grid:#3a3a37;
+    --text-1:#f0efec; --text-2:#c3c2b7; --text-3:#8f8e86;
+    --ref:#9a9890; --accent:#3987e5;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+    --seq-0:#1d2430; --seq-1:#1c3352; --seq-2:#184f95; --seq-3:#256abf; --seq-4:#3987e5;
+    --mid:#2a2a28;
+    --pos-1:#1c2a3d; --pos-2:#1c3d66; --pos-3:#1d5294; --pos-4:#2a6bc0;
+    --neg-1:#36211f; --neg-2:#552927; --neg-3:#7a3331; --neg-4:#a3403d;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121211; --surface:#1a1a19; --line:#2c2c2a; --grid:#3a3a37;
+  --text-1:#f0efec; --text-2:#c3c2b7; --text-3:#8f8e86;
+  --ref:#9a9890; --accent:#3987e5;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+  --seq-0:#1d2430; --seq-1:#1c3352; --seq-2:#184f95; --seq-3:#256abf; --seq-4:#3987e5;
+  --mid:#2a2a28;
+  --pos-1:#1c2a3d; --pos-2:#1c3d66; --pos-3:#1d5294; --pos-4:#2a6bc0;
+  --neg-1:#36211f; --neg-2:#552927; --neg-3:#7a3331; --neg-4:#a3403d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-1);font:14px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--text-2);margin:0 0 18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;color:var(--text-2);padding:7px 13px;font:inherit;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg.mode button[aria-pressed="true"]{background:var(--text-1);color:var(--surface)}
+label.chk{color:var(--text-2);display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.modeDesc{color:var(--text-2);font-size:13px;margin:0 0 16px;min-height:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+h2{font-size:15px;margin:0 0 10px}
+.hint{color:var(--text-3);font-size:12px;font-weight:400}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;color:var(--text-2);font-size:13px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend i.dash{color:var(--ref);background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}
+svg text{fill:var(--text-2);font-size:12px}
+.best{width:100%;border-collapse:collapse;font-size:13px}
+.best th,.best td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.best th{color:var(--text-3);font-weight:500}
+.best td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;color:var(--text-3);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
+.tablewrap{overflow-x:auto}
+table.heat{border-collapse:separate;border-spacing:2px;width:100%;font-size:13px}
+table.heat th{color:var(--text-3);font-weight:500;padding:6px;text-align:center;vertical-align:bottom;min-width:76px}
+table.heat th:first-child{text-align:left;min-width:160px}
+table.heat td{padding:5px 6px;text-align:center;border-radius:4px;font-variant-numeric:tabular-nums;color:var(--text-1);line-height:1.25}
+table.heat td small{display:block;color:var(--text-2);font-size:11px}
+table.heat td:first-child{text-align:left;background:none;white-space:nowrap}
+table.heat tr.row{cursor:pointer}
+table.heat tr.row:hover td:first-child{text-decoration:underline}
+table.heat tr.small td{opacity:.5}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid var(--line);vertical-align:-1px}
+td.top{outline:2px solid var(--text-1);outline-offset:-2px;font-weight:700}
+.scale{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-3);margin:0 0 8px;flex-wrap:wrap}
+.scale b{display:inline-block;width:22px;height:12px;border-radius:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 10px 6px;cursor:pointer}
+.mini:hover{border-color:var(--accent)}
+.mini.small{opacity:.55}
+.mini .t{display:flex;justify-content:space-between;gap:6px;font-size:13px}
+.mini .t b{font-weight:600}
+.mini .t span{color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini .n{color:var(--text-3);font-size:11px}
+#tip{position:fixed;pointer-events:none;background:var(--text-1);color:var(--surface);font-size:12px;padding:6px 8px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9;white-space:nowrap}
+.home{color:var(--accent);text-decoration:none;font-size:13px}
+.keyform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0}
+.keyform input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text-1);flex:1 1 220px;min-width:0}
+.btn{font:inherit;font-size:13.5px;display:inline-flex;align-items:center;height:34px;padding:0 13px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text-1);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.pri:hover{color:#fff;filter:brightness(1.08)}
+.status{font-size:12.5px;color:var(--text-2);margin:0}
+.toprow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+[hidden]{display:none!important}
+.foot{color:var(--text-3);font-size:12px;margin-top:20px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="https://logistics.onharu.app/" id="home">← Logistics Library</a>
+  <div class="toprow">
+    <h1>26년 고객만족도 조직별 레이더 차트</h1>
+    <span><button type="button" class="btn pri" id="dlBtn" hidden>HTML 다운로드</button> <button type="button" class="btn" id="logout" hidden>키 지우기</button></span>
+  </div>
+  <form class="keyform" id="keyform" hidden>
+    <label for="key">관리자 키</label>
+    <input type="password" id="key" autocomplete="current-password" placeholder="사례 선별표·프로모션 코드함과 같은 관리자 키">
+    <button type="submit" class="btn pri">열기</button>
+    <span class="status" id="keymsg" role="status"></span>
+  </form>
+  <p class="status" id="status"></p>
+  <div id="app" hidden>
+  <p class="sub">평가 항목(대분류)마다 조직 점수를 꼭짓점에 찍었습니다. 바깥으로 넓게 퍼질수록 점수가 높습니다.</p>
+
+  <div class="bar">
+    <div class="seg mode" id="modeSeg"></div>
+  </div>
+  <div class="bar">
+    <div class="seg" id="bizSeg"></div>
+    <div class="seg" id="lvlSeg"></div>
+    <label class="chk"><input type="checkbox" id="smallChk"> 응답 5명 미만도 보기</label>
+  </div>
+  <p class="modeDesc" id="modeDesc"></p>
+
+  <div class="split">
+    <div class="card">
+      <h2>겹쳐 보기 <span class="hint">아래 표나 카드에서 조직을 누르면 넣고 뺄 수 있습니다 (최대 3개)</span></h2>
+      <div id="bigRadar"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card">
+      <h2 id="bestTitle"></h2>
+      <table class="best" id="bestTbl"></table>
+      <p class="hint" id="bestNote"></p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2 id="heatTitle"></h2>
+    <div class="scale" id="scale"></div>
+    <div class="tablewrap"><table class="heat" id="heat"></table></div>
+  </div>
+
+  <h2 id="gridTitle"></h2>
+  <div class="grid" id="grid"></div>
+
+  <p class="foot" id="foot"></p>
+  </div>
+</div>
+<div id="tip"></div>
+
+<script id="data" type="application/json"></script>
+<script>
+// 점수 데이터는 이 파일에 없다. 관리자 키가 맞으면 Supabase(report_data)에서 불러온다.
+// "HTML 다운로드"로 받은 파일에는 위 data 칸에 데이터가 채워져 있어 키 없이 바로 열린다.
+const REPORT_ID = 'csat-2026';
+const RPC = 'https://yihsukyedtlsdbexthlu.supabase.co/rest/v1/rpc/';
+const API_KEY = 'sb_publishable_vgcDAWoOJRD8Xvp2p4Ew9A_exTmzuXM';
+const DL_NAME = '26년 고객만족도 조직별 레이더 차트.html';
+let DATA = null;
+const BIZ = [{k:'FWD',label:'포워딩 (5개 항목)'},{k:'CL',label:'CL (6개 항목)'}];
+const LVLS = [{k:'조직1',label:'사업부·지역'},{k:'조직2',label:'담당'},{k:'조직3',label:'실·법인'}];
+const MAX = 100, SMALL_N = 5, SLOTS = ['--s1','--s2','--s3'];
+let MIN = 60;
+
+// 보기 방식: 실선(main)과 점선(cmp)에 무엇을 그릴지, 표에 무엇을 적을지
+const MODES = {
+  now:  { label:'올해 점수', desc:'올해 점수입니다. 점선은 사업 전체 평균입니다.',
+          main:o=>({n:o.n,total:o.total,v:o.v}), cmp:(o,all)=>({n:all.n,total:all.total,v:all.v}),
+          solid:'올해', dash:'전체 평균', cmpPerOrg:false,
+          best:['1위','최하위'], heat:'항목별 점수표', heatHint:'진할수록 높은 점수, 테두리는 그 항목 1위' },
+  yoy:  { label:'전년 대비', desc:'우리 회사 점수가 작년보다 얼마나 올랐는지 봅니다. 실선은 올해, 점선은 작년입니다.',
+          main:o=>({n:o.n,total:o.total,v:o.v}), cmp:o=>o.p,
+          solid:'올해', dash:'전년', cmpPerOrg:true,
+          best:['가장 많이 오름','가장 많이 떨어짐'], heat:'전년 대비 점수 변화', heatHint:'파랑은 상승, 빨강은 하락. 작은 글씨는 올해 점수' },
+  comp: { label:'경쟁사 대비', desc:'고객이 함께 평가한 경쟁사 점수와 비교합니다. 실선은 우리, 점선은 경쟁사입니다. 표의 숫자는 경쟁지수(100이면 동등, 110이면 우리가 10% 높음)입니다.',
+          main:o=>({n:o.n,total:o.total,v:o.v}), cmp:o=>o.c,
+          solid:'우리', dash:'경쟁사', cmpPerOrg:true,
+          best:['경쟁 우위 최대','경쟁 우위 최소'], heat:'경쟁지수', heatHint:'100 기준. 파랑은 우리가 앞섬, 빨강은 경쟁사가 앞섬. 작은 글씨는 우리/경쟁사 점수' },
+  cyoy: { label:'경쟁사 점수 변화', desc:'경쟁사 점수가 작년보다 어떻게 바뀌었는지 봅니다. 실선은 경쟁사 올해, 점선은 경쟁사 작년입니다.',
+          main:o=>o.c, cmp:o=>o.pc,
+          solid:'경쟁사 올해', dash:'경쟁사 전년', cmpPerOrg:true,
+          best:['경쟁사 가장 많이 오름','경쟁사 가장 많이 떨어짐'], heat:'경쟁사 점수의 전년 대비 변화', heatHint:'빨강은 경쟁사 점수 상승(우리에게 불리), 파랑은 하락. 작은 글씨는 경쟁지수 전년 대비 변화' },
+};
+const st = {mode:'now', biz:'FWD', lvl:'조직1', small:false, sel:{}};
+
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = v => v == null ? '–' : v.toFixed(1);
+const sgn = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(1);
+const shortCat = s => s.replace('영업/운영담당자 등 ','').replace(' 및 대응','').replace(' 및 비용관리','');
+
+const D = () => DATA[st.biz];
+const M = () => MODES[st.mode];
+const overall = () => D().orgs.find(o=>o.lvl==='전체');
+const mainOf = o => M().main(o);
+const cmpOf = o => M().cmp(o, overall());
+// 이 보기에서 그 조직의 응답 수 (비교 대상까지 포함해 가장 작은 값)
+const effN = o => { const a = mainOf(o), b = cmpOf(o); if (!a) return 0; return M().cmpPerOrg ? (b ? Math.min(a.n, b.n) : 0) : a.n; };
+// 표에 적을 값: 올해 점수 / 변화량 / 경쟁지수 / 경쟁사 변화량
+function cell(o, i){   // i = -1 이면 종합
+  const a = mainOf(o), b = cmpOf(o), pick = x => x ? (i<0 ? x.total : x.v[i]) : null;
+  if (st.mode === 'now') return {val: pick(a), sub: null};
+  if (st.mode === 'comp') {
+    const ci = o.ci ? (i<0 ? o.ci.total : o.ci.v[i]) : null;
+    return {val: ci, sub: (pick(a)!=null && pick(b)!=null) ? `${fmt(pick(a))} / ${fmt(pick(b))}` : null, idx:true};
+  }
+  const x = pick(a), y = pick(b);
+  const d = (x!=null && y!=null) ? Math.round((x-y)*10)/10 : null;
+  let sub = st.mode==='yoy' ? (x!=null ? fmt(x) : null) : null;
+  if (st.mode==='cyoy') {   // 경쟁지수 변화 (엑셀의 올해·전년 경쟁지수)
+    const ci = o.ci ? (i<0?o.ci.total:o.ci.v[i]) : null, pci = o.pci ? (i<0?o.pci.total:o.pci.v[i]) : null;
+    if (ci!=null && pci!=null) sub = '지수 ' + sgn(Math.round((ci-pci)*10)/10);
+  }
+  return {val: d, sub};
+}
+const orgsAll = () => D().orgs.filter(o=>o.lvl===st.lvl);
+const orgs = () => orgsAll().filter(o=>mainOf(o) && (st.small || effN(o)>=SMALL_N))
+  .sort((a,b)=>(cell(b,-1).val??-999)-(cell(a,-1).val??-999));
+
+function segs(){
+  $('modeSeg').innerHTML = Object.entries(MODES).map(([k,m])=>`<button data-k="${k}" aria-pressed="${st.mode===k}">${m.label}</button>`).join('');
+  $('bizSeg').innerHTML = BIZ.map(b=>`<button data-k="${b.k}" aria-pressed="${st.biz===b.k}">${b.label}</button>`).join('');
+  $('lvlSeg').innerHTML = LVLS.map(b=>`<button data-k="${b.k}" aria-pressed="${st.lvl===b.k}">${b.label}</button>`).join('');
+}
+$('modeSeg').onclick = e => { const k=e.target.dataset.k; if(!k||k===st.mode) return; st.mode=k; render(); };
+$('bizSeg').onclick = e => { const k=e.target.dataset.k; if(!k||k===st.biz) return; st.biz=k; resetSel(); render(); };
+$('lvlSeg').onclick = e => { const k=e.target.dataset.k; if(!k||k===st.lvl) return; st.lvl=k; resetSel(); render(); };
+$('smallChk').onchange = e => { st.small=e.target.checked; render(); };
+
+function resetSel(){
+  st.sel = {};
+  orgsAll().filter(o=>o.n>=SMALL_N).sort((a,b)=>b.n-a.n).slice(0,3).forEach((o,i)=>st.sel[o.name]=i);
+}
+function toggle(name){
+  if (name in st.sel) delete st.sel[name];
+  else {
+    const used = Object.values(st.sel), free = [0,1,2].find(i=>!used.includes(i));
+    if (free === undefined) { flash('겹쳐 보기는 3개까지입니다. 하나를 먼저 빼 주세요.'); return; }
+    st.sel[name] = free;
+  }
+  render();
+}
+function flash(msg){ const t=$('tip'); t.textContent=msg; t.style.left='50%'; t.style.top='16px'; t.style.transform='translateX(-50%)'; t.style.opacity=1; setTimeout(()=>{t.style.opacity=0;t.style.transform='';},1600); }
+
+// ---------- radar ----------
+function radarSVG(series, opt){
+  const cats = D().cats, k = cats.length, size = opt.size, pad = opt.pad;
+  const px = opt.padX||0, cx = size/2 + px, cy = size/2, R = size/2 - pad;
+  const ang = i => -Math.PI/2 + i*2*Math.PI/k;
+  const rr = v => R * (Math.max(MIN, Math.min(MAX, v==null?MIN:v)) - MIN) / (MAX-MIN);
+  const pt = (i,v) => [cx + rr(v)*Math.cos(ang(i)), cy + rr(v)*Math.sin(ang(i))];
+  const P = q => q.map(n=>n.toFixed(1)).join(',');
+  let s = `<svg viewBox="0 ${opt.top||0} ${size+2*px} ${size-2*(opt.top||0)}" width="100%" role="img" aria-label="${esc(opt.aria||'레이더 차트')}">`;
+  for (let t=MIN; t<=MAX; t+=10) {
+    s += `<polygon points="${cats.map((_,i)=>P(pt(i,t))).join(' ')}" fill="none" stroke="${css('--grid')}" stroke-width="1"/>`;
+    if (opt.ticks && t>MIN) { const [x,y]=pt(0,t); s += `<text x="${x+4}" y="${y+4}" style="font-size:10px;fill:${css('--text-3')}">${t}</text>`; }
+  }
+  cats.forEach((c,i)=>{ const [x,y]=pt(i,MAX); s += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${css('--grid')}"/>`; });
+  if (opt.labels) cats.forEach((c,i)=>{
+    const a = ang(i), x = cx + (R+16)*Math.cos(a), y = cy + (R+16)*Math.sin(a);
+    const anchor = Math.abs(Math.cos(a))<0.2 ? 'middle' : (Math.cos(a)>0 ? 'start' : 'end');
+    const dy = Math.sin(a) < -0.5 ? -6 : (Math.sin(a) > 0.5 ? 14 : 4);
+    s += `<text x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anchor}" style="font-size:12.5px;fill:${css('--text-1')};font-weight:600">${esc(shortCat(c.name))}</text>`;
+    s += `<text x="${x.toFixed(1)}" y="${(y+dy+15).toFixed(1)}" text-anchor="${anchor}" style="font-size:11px;fill:${css('--text-3')}">중요도 ${Math.round(c.w*100)}%</text>`;
+  });
+  series.forEach(se=>{
+    const p = se.v.map((v,i)=>P(pt(i,v))).join(' ');
+    if (se.dash) s += `<polygon points="${p}" fill="none" stroke="${se.color||css('--ref')}" stroke-width="1.6" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+    else s += `<polygon points="${p}" fill="${se.color}" fill-opacity="${opt.fill||.14}" stroke="${se.color}" stroke-width="2" stroke-linejoin="round"/>`;
+  });
+  if (opt.hover) series.forEach(se=>se.v.forEach((v,i)=>{
+    const [x,y] = pt(i,v);
+    if (!se.dash) s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${se.color}" stroke="${css('--surface')}" stroke-width="2"/>`;
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="transparent" data-tip="${esc(`${se.name} · ${shortCat(cats[i].name)} ${fmt(v)}점`)}"/>`;
+  }));
+  return s + '</svg>';
+}
+
+// 갈림 색 (변화량·경쟁지수)
+function divColor(v, steps){
+  if (v == null) return 'transparent';
+  const a = Math.abs(v); if (a < steps[0]) return css('--mid');
+  const lvl = a < steps[1] ? 1 : a < steps[2] ? 2 : a < steps[3] ? 3 : 4;
+  return css((v>0?'--pos-':'--neg-')+lvl);
+}
+function cellColor(v){
+  if (v == null) return 'transparent';
+  if (st.mode === 'now') { const t=(v-70)/30; return css(t<.15?'--seq-0':t<.4?'--seq-1':t<.65?'--seq-2':t<.85?'--seq-3':'--seq-4'); }
+  if (st.mode === 'comp') return divColor(v-100, [2,5,10,20]);
+  if (st.mode === 'cyoy') return divColor(-v, [1,3,6,10]);   // 경쟁사 상승은 우리에게 불리 → 빨강
+  return divColor(v, [1,3,6,10]);
+}
+function scaleHTML(){
+  if (st.mode === 'now') return `낮음 ${['--seq-0','--seq-1','--seq-2','--seq-3','--seq-4'].map(c=>`<b style="background:${css(c)}"></b>`).join('')} 높음`;
+  let st_ = st.mode==='comp' ? ['−20','−10','−5','−2','±2','+2','+5','+10','+20'] : ['−10','−6','−3','−1','±1','+1','+3','+6','+10'];
+  if (st.mode==='cyoy') st_ = st_.slice().reverse();
+  const cs = ['--neg-4','--neg-3','--neg-2','--neg-1','--mid','--pos-1','--pos-2','--pos-3','--pos-4'];
+  const lab = st.mode==='comp' ? '경쟁지수 100 대비' : '점수 변화';
+  return `${lab} &nbsp;` + cs.map((c,i)=>`<b style="background:${css(c)}" title="${st_[i]}"></b>`).join('') +
+    ` &nbsp;<span>${st.mode==="cyoy" ? "빨강 끝: 경쟁사 +10 이상 · 가운데 ±1 이내 · 파랑 끝: 경쟁사 −10 이하" : `왼쪽 끝 ${st_[0]} 이하 · 가운데 ${st_[4]} 이내 · 오른쪽 끝 ${st_[8]} 이상`}</span>`;
+}
+
+function render(){
+  segs();
+  const all = overall(), list = orgs(), cats = D().cats, m = M();
+  $('modeDesc').textContent = m.desc;
+
+  // 중심 점수: 지금 그리는 값 중 최저점 근처
+  const vals = [];
+  list.concat([all]).forEach(o=>{ [mainOf(o), cmpOf(o)].forEach(x=>{ if (x) vals.push(...x.v.filter(v=>v!=null)); }); });
+  const lo = vals.length ? Math.min(...vals) : 60;
+  MIN = Math.max(30, Math.min(70, Math.floor((lo-1)/10)*10));
+
+  const chosen = D().orgs.filter(o=>(o.lvl===st.lvl || o.lvl==='전체') && o.name in st.sel).sort((a,b)=>st.sel[a.name]-st.sel[b.name]);
+  const series = [], leg = [];
+  if (!m.cmpPerOrg) { series.push({name:'전체 평균', v:all.v, dash:true}); leg.push(`<span><i class="dash"></i>전체 평균 ${fmt(all.total)}</span>`); }
+  chosen.forEach(o=>{
+    const col = css(SLOTS[st.sel[o.name]]), a = mainOf(o), b = cmpOf(o);
+    if (m.cmpPerOrg && b) series.push({name:`${o.name} ${m.dash}`, v:b.v, dash:true, color:col});
+    if (a) series.push({name:`${o.name} ${m.solid}`, v:a.v, color:col});
+    const c = cell(o,-1);
+    const val = st.mode==='now' ? fmt(c.val) : st.mode==='comp' ? `지수 ${c.val==null?'–':c.val.toFixed(0)}` : sgn(c.val);
+    leg.push(`<span><i style="background:${col}"></i>${esc(o.name)} ${val} <em class="hint">(${effN(o)}명)</em>${!a||(m.cmpPerOrg&&!b)?'<span class="tag">비교 자료 없음</span>':''}</span>`);
+  });
+  if (m.cmpPerOrg) leg.unshift(`<span><i style="background:var(--text-2)"></i>실선 ${m.solid}</span><span><i class="dash" style="color:var(--text-2)"></i>점선 ${m.dash}</span>`);
+  $('bigRadar').innerHTML = radarSVG(series, {size:500, pad:70, padX:70, top:20, labels:true, ticks:true, hover:true, aria:'선택한 조직의 항목별 점수'});
+  $('legend').innerHTML = leg.join('');
+
+  // 항목별 1위·최하위
+  $('bestTitle').textContent = `항목별 ${m.best[0]} · ${m.best[1]}`;
+  const pool = list.filter(o=>st.small || effN(o)>=SMALL_N);
+  const show = v => st.mode==='now' ? fmt(v) : st.mode==='comp' ? (v==null?'–':v.toFixed(0)) : sgn(v);
+  let rows = `<tr><th>항목</th><th colspan="2">${m.best[0]}</th><th colspan="2">${m.best[1]}</th></tr>`;
+  [-1, ...cats.map((_,i)=>i)].forEach(i=>{
+    const ok = pool.map(o=>({o, v:cell(o,i).val})).filter(x=>x.v!=null);
+    if (!ok.length) return;
+    const top = ok.reduce((a,b)=>b.v>a.v?b:a), low = ok.reduce((a,b)=>b.v<a.v?b:a);
+    const allv = cell(all,i).val;
+    rows += `<tr><td>${i<0?'<b>종합</b>':esc(shortCat(cats[i].name))}<br><span class="hint">전체 ${show(allv)}</span></td>
+      <td>${esc(top.o.name)}</td><td class="num">${show(top.v)}</td><td>${esc(low.o.name)}</td><td class="num">${show(low.v)}</td></tr>`;
+  });
+  $('bestTbl').innerHTML = rows;
+  $('bestNote').textContent = (st.small ? '응답 5명 미만 조직도 포함했습니다. 응답이 적으면 점수가 크게 흔들립니다.' : '응답 5명 이상 조직만 비교했습니다.') +
+    (m.cmpPerOrg ? ' 비교 대상(전년·경쟁사) 응답 수도 5명 이상이어야 합니다.' : '');
+
+  // 점수표
+  $('heatTitle').innerHTML = `${m.heat} <span class="hint">${m.heatHint}</span>`;
+  $('scale').innerHTML = scaleHTML();
+  const colTop = [-1, ...cats.map((_,i)=>i)].map(i=>{ const ok=list.filter(o=>effN(o)>=SMALL_N).map(o=>cell(o,i).val).filter(v=>v!=null); return ok.length?Math.max(...ok):null; });
+  const td = (o, i, j) => {
+    const c = cell(o,i), v = c.val;
+    const txt = st.mode==='now' ? fmt(v) : st.mode==='comp' ? (v==null?'–':v.toFixed(0)) : sgn(v);
+    const tipTxt = tipFor(o,i);
+    const top = st.mode!=='cyoy' && o.lvl!=='전체' && v!=null && v===colTop[j] && effN(o)>=SMALL_N;
+    return `<td class="${top?'top':''}" style="background:${cellColor(v)}" data-tip="${esc(tipTxt)}">${txt}${c.sub?`<small>${esc(c.sub)}</small>`:''}</td>`;
+  };
+  const head = `<tr><th>조직 (응답 수)</th><th>종합</th>${cats.map(c=>`<th>${esc(shortCat(c.name))}</th>`).join('')}</tr>`;
+  const rowOf = (o, isAll) => {
+    const on = o.name in st.sel, col = on ? css(SLOTS[st.sel[o.name]]) : 'transparent';
+    const n = effN(o), small = !isAll && n<SMALL_N;
+    return `<tr class="row${small?' small':''}" data-name="${esc(o.name)}"><td><span class="dot" style="background:${col}"></span>${isAll?'<b>전체</b>':esc(o.name)} <span class="hint">(${n})</span>${small?'<span class="tag">소표본</span>':''}</td>`+
+      [-1, ...cats.map((_,i)=>i)].map((i,j)=>td(o,i,j)).join('') + '</tr>';
+  };
+  $('heat').innerHTML = head + rowOf(all, true) + list.map(o=>rowOf(o,false)).join('');
+
+  // 카드 그리드
+  $('gridTitle').innerHTML = `조직별 모양 한눈에 보기 <span class="hint">${st.mode==='now'?'종합 점수':st.mode==='comp'?'종합 경쟁지수':'종합 점수 변화'} 높은 순 · 실선 ${m.solid}, 점선 ${m.dash}</span>`;
+  $('grid').innerHTML = list.map(o=>{
+    const on = o.name in st.sel, col = on ? css(SLOTS[st.sel[o.name]]) : css('--s1');
+    const a = mainOf(o), b = cmpOf(o), c = cell(o,-1), n = effN(o);
+    const ser = []; if (b) ser.push({name:m.dash, v:b.v, dash:true}); if (a) ser.push({name:m.solid, v:a.v, color:col});
+    const head = st.mode==='now' ? fmt(c.val) : st.mode==='comp' ? `지수 ${c.val==null?'–':c.val.toFixed(0)}` : sgn(c.val);
+    return `<div class="mini${n<SMALL_N?' small':''}" data-name="${esc(o.name)}" style="${on?`border-color:${col};border-width:2px`:''}">
+      <div class="t"><b>${esc(o.name)}</b><span>${head}</span></div>
+      <div class="n">응답 ${n}명${n<SMALL_N?' · 소표본':''}${!b?' · 비교 자료 없음':''}</div>
+      ${radarSVG(ser, {size:200, pad:16, fill:.22, hover:true, aria:o.name})}
+    </div>`;
+  }).join('');
+
+  $('foot').innerHTML = `자료: 26년 LX판토스 고객만족도 조사 탑라인(261104), ${esc(D().sheet)} 시트의 만족도·경쟁사 만족도·경쟁지수·전년 만족도·전년 경쟁사 만족도 칸. 점수는 100점 환산입니다.<br>
+    차트 중심은 ${MIN}점, 바깥 테두리는 100점이고 선 간격은 10점입니다. 차이가 잘 보이도록 중심을 화면에 나온 최저점 근처로 잡았기 때문에 넓이 차이가 실제보다 크게 보입니다.<br>
+    경쟁사 점수는 경쟁사도 함께 평가한 고객만 답한 것이라 응답 수가 우리 점수보다 적습니다. 경쟁지수는 엑셀에 계산된 값을 그대로 썼습니다.<br>
+    전년 점수는 올해와 조직 이름이 같은 줄을 비교한 것입니다. 조직 개편으로 이름이 바뀐 곳은 "비교 자료 없음"으로 나옵니다.`;
+}
+function tipFor(o, i){
+  const cats = D().cats, nm = i<0 ? '종합' : shortCat(cats[i].name), g = x => x ? (i<0?x.total:x.v[i]) : null;
+  const us = i<0?o.total:o.v[i];
+  if (st.mode==='now') return `${o.name} · ${nm} ${fmt(us)}점`;
+  if (st.mode==='yoy') return `${o.name} · ${nm}: 올해 ${fmt(us)} / 전년 ${fmt(g(o.p))}`;
+  if (st.mode==='comp') return `${o.name} · ${nm}: 우리 ${fmt(us)} / 경쟁사 ${fmt(g(o.c))} (경쟁사 응답 ${o.c?o.c.n:0}명)`;
+  return `${o.name} · ${nm}: 경쟁사 올해 ${fmt(g(o.c))} / 전년 ${fmt(g(o.pc))}`;
+}
+
+document.addEventListener('click', e=>{ const el = e.target.closest('[data-name]'); if (el) toggle(el.dataset.name); });
+const tip = $('tip');
+document.addEventListener('mousemove', e=>{
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (t){ tip.textContent = t.dataset.tip; tip.style.left=(e.clientX+12)+'px'; tip.style.top=(e.clientY+12)+'px'; tip.style.opacity=1; }
+  else if (!tip.style.transform) tip.style.opacity=0;
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (DATA) render(); });
+
+function start(data){
+  DATA = data;
+  const h = location.hash.slice(1).split(',');
+  if (h.includes('CL')) st.biz = 'CL';
+  ['yoy','comp','cyoy'].forEach(k=>{ if (h.includes(k)) st.mode = k; });
+  $('keyform').hidden = true; $('app').hidden = false; $('status').textContent = '';
+  resetSel(); render();
+}
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} },
+  del: k => { try { localStorage.removeItem(k); } catch (_) {} }
+};
+async function loadWithKey(key){
+  $('status').textContent = '불러오는 중입니다.';
+  try {
+    const res = await fetch(RPC + 'get_report_data', { method:'POST', headers:{ apikey: API_KEY, 'Content-Type':'application/json' }, body: JSON.stringify({ p_secret: key, p_id: REPORT_ID }) });
+    const body = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((body && body.message) || ('HTTP ' + res.status));
+    if (!body) throw new Error('no data');
+    store.set('ll-admin-key', key);
+    $('dlBtn').hidden = false; $('logout').hidden = false;
+    start(body);
+  } catch (e) {
+    if (/not allowed/.test(e.message)) store.del('ll-admin-key');
+    $('keyform').hidden = false; $('app').hidden = true; $('status').textContent = '';
+    $('keymsg').textContent = /not allowed/.test(e.message) ? '키가 맞지 않습니다.'
+      : /no data/.test(e.message) ? '저장된 데이터가 없습니다.' : '불러오지 못했습니다: ' + e.message;
+  }
+}
+// 다운로드: 이 페이지 원본에 데이터를 채워 파일 하나로 만든다
+$('dlBtn').onclick = async () => {
+  const b = $('dlBtn'); b.disabled = true; b.textContent = '만드는 중…';
+  try {
+    const res = await fetch(location.pathname, { cache:'no-store' });
+    let html = await res.text();
+    const tag = '<script id="data" type="application/json"></' + 'script>';
+    if (!html.includes(tag)) throw new Error('원본 형식이 다릅니다');
+    html = html.replace(tag, '<script id="data" type="application/json">' + JSON.stringify(DATA).replace(/</g, String.fromCharCode(92) + 'u003c') + '</' + 'script>');
+    const url = URL.createObjectURL(new Blob([html], { type:'text/html;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = DL_NAME; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    b.textContent = '받았습니다';
+  } catch (e) { b.textContent = '다운로드 실패: ' + e.message; }
+  setTimeout(() => { b.disabled = false; b.textContent = 'HTML 다운로드'; }, 2500);
+};
+$('logout').onclick = () => { store.del('ll-admin-key'); location.reload(); };
+$('keyform').addEventListener('submit', e => { e.preventDefault(); const k = $('key').value.trim(); if (k) loadWithKey(k); });
+
+const embedded = $('data').textContent.trim();
+if (embedded) start(JSON.parse(embedded));
+else { const k = store.get('ll-admin-key'); if (k) loadWithKey(k); else { $('keyform').hidden = false; $('status').textContent = '관리자 키를 넣으면 차트가 열립니다. 점수 데이터는 이 페이지에 들어 있지 않습니다.'; } }
+</script>
+</body>
+</html>
