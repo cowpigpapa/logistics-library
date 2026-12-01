@@ -86,6 +86,7 @@ table.heat tr.row{cursor:pointer}
 table.heat tr.row:hover td:first-child{text-decoration:underline}
 table.heat tr.small td{opacity:.5}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid var(--line);vertical-align:-1px}
+.seg.small button{padding:3px 10px;font-size:12px}
 .selbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 2px}
 .mini-btn{font:inherit;font-size:12px;padding:3px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text-2);cursor:pointer}
 .mini-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -154,7 +155,11 @@ td.top{outline:2px solid var(--text-1);outline-offset:-2px;font-weight:700}
     <div class="card">
       <h2 id="radarTitle"></h2>
       <div id="bigRadar"></div>
-      <div class="selbar"><button type="button" class="mini-btn" id="clearSel">선택 모두 지우기</button><button type="button" class="mini-btn" id="resetSelBtn">1위·최하위로</button><span class="hint" id="selCount"></span></div>
+      <div class="selbar">
+        <div class="seg small" id="multiSeg"><button data-m="1">겹쳐 보기</button><button data-m="0">하나씩 보기</button></div>
+        <button type="button" class="mini-btn" id="prevOrg" hidden>‹ 이전</button><button type="button" class="mini-btn" id="nextOrg" hidden>다음 ›</button>
+        <button type="button" class="mini-btn" id="clearSel">선택 모두 지우기</button><button type="button" class="mini-btn" id="resetSelBtn">1위·최하위로</button><span class="hint" id="selCount"></span>
+      </div>
       <div class="legend" id="legend"></div>
     </div>
     <div class="card heatCard">
@@ -214,7 +219,7 @@ const MODES = {
           solid:'경쟁사 올해', dash:'경쟁사 전년', cmpPerOrg:true,
           best:['경쟁사 가장 많이 오름','경쟁사 가장 많이 떨어짐'], heat:'경쟁사 점수의 전년 대비 변화', heatHint:'빨강은 경쟁사 점수 상승(우리에게 불리), 파랑은 하락. 작은 글씨는 경쟁지수 전년 대비 변화' },
 };
-const st = {mode:'now', biz:'FWD', lvl:'조직1', small:false, sel:{}, cat:null};   // cat: 세부 문항으로 들어간 대분류 번호
+const st = {mode:'now', biz:'FWD', lvl:'조직1', small:false, sel:{}, cat:null, multi:true};   // multi: 겹쳐 보기(true) / 하나씩 보기(false)   // cat: 세부 문항으로 들어간 대분류 번호
 
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -276,6 +281,14 @@ $('lvlSeg').onclick = e => { const k=e.target.dataset.k; if(!k||k===st.lvl) retu
 $('smallChk').onchange = e => { st.small=e.target.checked; resetSel(); render(); };
 $('catSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c===''?null:+b.dataset.c; if (c!==st.cat) setCat(c); };
 $('clearSel').onclick = () => { st.sel = {}; render(); };
+$('multiSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const m = b.dataset.m === '1'; if (m === st.multi) return;
+  st.multi = m;
+  if (!m) { const first = Object.entries(st.sel).sort((a,b)=>a[1]-b[1])[0]; st.sel = first ? {[first[0]]: 0} : {}; if (!first) resetSel(); }
+  render();
+};
+$('prevOrg').onclick = () => stepOrg(-1);
+$('nextOrg').onclick = () => stepOrg(1);
 $('resetSelBtn').onclick = () => { resetSel(); render(); };
 function setCat(c){ st.cat = c; resetSel(); render(); }
 
@@ -287,9 +300,17 @@ function rankEnds(){
 function resetSel(){
   st.sel = {}; const r = rankEnds();
   if (r.top) st.sel[r.top] = 0;
-  if (r.low && r.low !== r.top) st.sel[r.low] = 1;
+  if (st.multi && r.low && r.low !== r.top) st.sel[r.low] = 1;
+}
+// 하나씩 보기에서 표 순서대로 앞뒤 조직으로 넘긴다
+function stepOrg(d){
+  const l = orgs(); if (!l.length) return;
+  const cur = l.findIndex(o => o.name in st.sel);
+  const i = cur < 0 ? 0 : (cur + d + l.length) % l.length;
+  st.sel = {[l[i].name]: 0}; render();
 }
 function toggle(name){
+  if (!st.multi) { st.sel = {[name]: 0}; render(); return; }   // 하나씩 보기: 누른 조직으로 바꾼다
   if (name in st.sel) delete st.sel[name];
   else {
     const used = Object.values(st.sel); let free = 0; while (used.includes(free)) free++;
@@ -380,8 +401,8 @@ function render(){
   const all = overall(), list = orgs(), cats = D().cats, m = M();
   $('modeDesc').textContent = m.desc;
   $('radarTitle').innerHTML = st.cat == null
-    ? (canDrill() ? `겹쳐 보기 <span class="hint">처음엔 1위·최하위만 보여 줍니다. 표에서 조직 이름을 누르면 넣고 빼고, 파란 항목 이름을 누르면 세부 문항으로 들어갑니다</span>`
-                  : `겹쳐 보기 · 포워딩+CL 합계 <span class="hint">공통 4개 항목은 두 사업 점수를 응답 수로 가중 평균했고, 물류운영·창고·수배송은 한 사업 값 그대로입니다</span>`)
+    ? (canDrill() ? `${st.multi?"겹쳐 보기":"하나씩 보기"} <span class="hint">${st.multi?'처음엔 1위·최하위만 보여 줍니다. 표에서 조직 이름을 누르면 넣고 빼고':'하나씩 보기: 표에서 조직 이름을 누르거나 이전·다음으로 넘깁니다'}, 파란 항목 이름을 누르면 세부 문항으로 들어갑니다</span>`
+                  : `${st.multi?"겹쳐 보기":"하나씩 보기"} · 포워딩+CL 합계 <span class="hint">공통 4개 항목은 두 사업 점수를 응답 수로 가중 평균했고, 물류운영·창고·수배송은 한 사업 값 그대로입니다</span>`)
     : `<a href="#" id="backCat" style="color:var(--accent);text-decoration:none">‹ 대분류</a> › ${esc(shortCat(D().parent))} 세부 문항 ${cats.length}개 ${cats.some(c=>c.name.includes("(벌크)"))?"<span class=\"hint\">(벌크) 문항은 벌크 고객만 답해 빈 칸이 많습니다</span>":""}`;
   const bk = $('backCat'); if (bk) bk.onclick = ev => { ev.preventDefault(); setCat(null); };
 
@@ -407,7 +428,11 @@ function render(){
   if (m.cmpPerOrg) leg.unshift(`<span><i style="background:var(--text-2)"></i>실선 ${m.solid}</span><span><i class="dash" style="color:var(--text-2)"></i>점선 ${m.dash}</span>`);
   $('bigRadar').innerHTML = radarSVG(series, {size:500, pad:70, padX:70, top:20, labels:true, ticks:true, hover:true, aria:'선택한 조직의 항목별 점수'});
   $('legend').innerHTML = leg.join('');
-  $('selCount').textContent = chosen.length ? `${chosen.length}개 선택` : '선택한 조직이 없습니다. 표에서 조직 이름을 누르세요.';
+  document.querySelectorAll('#multiSeg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === '1') === st.multi)));
+  $('prevOrg').hidden = $('nextOrg').hidden = st.multi;
+  $('clearSel').hidden = !st.multi;
+  $('resetSelBtn').textContent = st.multi ? '1위·최하위로' : '1위로';
+  $('selCount').textContent = !st.multi ? (chosen.length ? `${orgs().findIndex(o=>o.name in st.sel)+1} / ${orgs().length}` : '표에서 조직 이름을 누르세요.') : chosen.length ? `${chosen.length}개 선택` : '선택한 조직이 없습니다. 표에서 조직 이름을 누르세요.';
 
   // 항목별 1위·최하위
   $('bestTitle').textContent = `항목별 ${m.best[0]} · ${m.best[1]} 보기`;
@@ -489,7 +514,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 function start(data){
   DATA = data;
   const h = location.hash.slice(1).split(',');
-  if (h.includes('CL')) st.biz = 'CL'; if (h.includes('ALL')) st.biz = 'ALL'; if (h.includes('ind')) st.lvl = '산업군';
+  if (h.includes('CL')) st.biz = 'CL'; if (h.includes('ALL')) st.biz = 'ALL'; if (h.includes('ind')) st.lvl = '산업군'; if (h.includes('one')) st.multi = false;
   ['yoy','comp','cyoy'].forEach(k=>{ if (h.includes(k)) st.mode = k; });
   const cm = h.find(x=>/^cat\d$/.test(x)); if (cm) st.cat = +cm.slice(3);
   $('keyform').hidden = true; $('app').hidden = false; $('status').textContent = '';
