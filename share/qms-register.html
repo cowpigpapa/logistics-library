@@ -180,14 +180,19 @@ body{margin:0;background:#F2F3F5;color:var(--ink);font-family:'Noto Sans KR','Ma
 .actbar{position:sticky;top:0;z-index:15;background:#fff;border-bottom:1px solid #DDD;box-shadow:0 2px 8px rgba(0,0,0,.05);padding:10px 24px 0}
 .ab1{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .tog{width:28px;height:28px;border:1px solid #DDD;border-radius:6px;background:#fff}.shell.mini .tog svg{transform:rotate(180deg)}
-.crumb{font-size:13px;color:#777}.crumb span{margin:0 4px;color:#BBB}.crumb b{color:#222;font-size:15px}
-.ab1 .find{width:220px}
+.ptitle{margin:0;font-size:19px;font-weight:700;color:#111;letter-spacing:-.2px}
+.find{display:inline-flex;align-items:center;gap:6px;margin-right:10px}.find .fld{width:200px}
 .btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 .btn.pri:hover{background:#B3121F}.btn.dk{background:#333;border-color:#333;color:#fff}
 .btn{display:inline-flex;align-items:center;gap:6px}
-.keyinfo{display:flex;flex-wrap:wrap;gap:4px 0;margin:8px 0 0;padding:8px 0;border-top:1px solid #F0F0F0}
-.ki{display:flex;align-items:baseline;gap:6px;padding:0 14px;border-left:1px solid #EAEAEA}.ki:first-child{padding-left:0;border-left:0}
-.ki dt{font-size:12px;color:#888}.ki dd{margin:0;font-size:13.5px;font-weight:700;white-space:nowrap}
+.keyinfo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin:8px 0 0;padding:10px 0;border-top:1px solid #F0F0F0}
+.keyinfo dl{margin:0}
+.kids{display:grid;gap:4px;padding-right:28px;border-right:1px solid #E3E3E3}
+.kids .ki{display:grid;grid-template-columns:78px auto;align-items:baseline;gap:8px}
+.kids dd{font-size:15px;letter-spacing:.3px;color:#111}
+.kgrid{display:grid;grid-template-columns:repeat(4,max-content);gap:6px 28px}
+.kgrid .ki{display:flex;align-items:baseline;gap:8px}
+.ki dt{font-size:12.5px;font-weight:500;color:#444}.ki dd{margin:0;font-size:13.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;font-size:12px;font-weight:700;color:#1F4E9A;background:#E9F0FB;border-radius:999px;padding:0 9px}
 .yn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:20px;border-radius:4px;font-size:12px;font-weight:700}
 .yn.n{background:#F1F1F1;color:#777}.yn.y{background:#E6F3EA;color:#1E6B34}
@@ -202,12 +207,22 @@ body{margin:0;background:#F2F3F5;color:var(--ink);font-family:'Noto Sans KR','Ma
 .sample{font-size:13px;color:#1f5fbf}
 .chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#444}
 .zone{background:#fff;border:1px solid var(--line);border-radius:14px;padding:var(--zone-pad);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 16px rgba(0,0,0,.03);min-width:0}
-.grp{margin:0 0 8px;font-size:12.5px;font-weight:700;color:#8A8A8A;letter-spacing:.2px}
+.grp{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:700;color:#222}
+.grp::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--red)}
+.subh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:22px 0 10px;scroll-margin-top:var(--sticky-h,170px)}
+.subh h3{margin:0;font-size:16px;font-weight:700;color:#111}
+.sec-btns.bsc{flex-wrap:wrap;align-items:center;gap:8px 18px}.bsc .lbl{font-size:13px}
+.reg .sec .zone{padding:var(--zone-pad)}
+.reg .sec .mainc{gap:var(--gap)}
+.reg .sec > .csw{margin-top:0}
+#sec-report .sbl{margin-top:16px}#sec-capa .sbl{margin-top:0}
+.hist{display:flex;flex-direction:column;min-width:0}
+.hist .tl{flex:1 1 0px;height:0;min-height:160px;max-height:none}
 .grp:not(:first-child){margin-top:calc(var(--gap) + 8px);padding-top:calc(var(--gap) + 4px);border-top:1px dashed #EAEAEA}
 .fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap) calc(var(--gap) + 4px)}
 .fgrid.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--gap)}
 .f{display:flex;flex-direction:column;gap:4px;min-width:0}
-.f > span:first-child{font-size:calc(var(--fs) - 1.5px);font-weight:700;color:#555;display:flex;align-items:center;gap:4px}
+.f > span:first-child{font-size:calc(var(--fs) - 1.5px);font-weight:700;color:#333;display:flex;align-items:center;gap:4px}
 .f .fld,.f select{width:100%;font-weight:400}
 .req{color:var(--red);font-style:normal;margin-right:2px}
 .reg .fld{height:var(--ctl-h);font-size:var(--fs)}
@@ -217,8 +232,6 @@ body{margin:0;background:#F2F3F5;color:var(--ink);font-family:'Noto Sans KR','Ma
 .reg .grid th{padding:calc(var(--cell-py) + 3px) 6px}
 .reg .cf select,.reg .cf input{height:var(--ctl-h)}
 .reg .cf-g.pay,.reg .cf-g.rec{grid-template-columns:minmax(0,1.1fr) 76px 112px minmax(0,1fr) calc(var(--btn-h) * 3 + 12px)}
-.reg .closure .zone{padding:var(--zone-pad)}
-.reg .closure .mainc{gap:var(--gap)}
 .sfld{position:relative;display:block;min-width:0}.sfld .fld{width:100%;padding-right:34px}
 .ico{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:#666;cursor:pointer;padding:0}
 .sfld .ico{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:30px;height:28px}
@@ -262,12 +275,13 @@ body{margin:0;background:#F2F3F5;color:var(--ink);font-family:'Noto Sans KR','Ma
 [hidden]{display:none !important}
 @media (max-width:1280px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.f-blank{display:none}.rgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.snb{display:none}.actbar{padding:8px 16px 0}.content{padding:16px 16px 80px}.gnb nav{display:none}}
-@media (max-width:560px){.fgrid,.fgrid.two{grid-template-columns:minmax(0,1fr)}.f[style]{grid-column:auto !important}.ab1 .find{width:100%}.ki{padding:0 10px}}
+@media (max-width:560px){.fgrid,.fgrid.two{grid-template-columns:minmax(0,1fr)}.f[style]{grid-column:auto !important}.find{width:100%;margin-right:0}.find .fld{flex:1;width:auto}.kids{border-right:0;padding-right:0}.kgrid{grid-template-columns:repeat(2,max-content)}}
+@media (min-width:561px) and (max-width:1100px){.kgrid{grid-template-columns:repeat(3,max-content)}}
 
 </style>
 <style>.lab-bar{position:static !important;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:7px 16px;background:#FFF8E1;border-bottom:1px solid #E9D9A6;font-size:13px;color:#5c4a12;font-family:'Noto Sans KR','Malgun Gothic',sans-serif}.lab-bar a{color:#1f5fbf;font-weight:700;text-decoration:none}.lab-bar a:hover{text-decoration:underline}.lab-bar .lb-sep{color:#D8C78F}.lab-bar .lb-st{font-size:12px;border:1px solid #E0CC8A;border-radius:4px;padding:0 6px;background:#fff}.lab-bar .lb-q{color:#9A6700}.lab-bar .lb-note{margin-left:auto;font-size:12px;color:#9a8650}</style><style>.chg-on{outline:3px solid #D3202F !important;outline-offset:3px;border-radius:2px}.chg-tip{position:fixed;left:16px;bottom:16px;z-index:9999;max-width:min(520px,calc(100vw - 32px));display:flex;gap:10px;align-items:flex-start;background:#222;color:#fff;border-radius:10px;padding:10px 12px 10px 14px;font:13px/1.5 'Noto Sans KR','Malgun Gothic',sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}.chg-tip b{color:#FF8A94;margin-right:6px}.chg-tip a{color:#9CC3FF;font-weight:700;white-space:nowrap}.chg-tip button{flex:none;border:0;background:#444;color:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:15px;line-height:1}.chg-tip[hidden]{display:none}</style></head>
 <body>
-<div class="lab-bar" role="note" aria-label="시안 안내"><a href="/share/qms-ui">← 시안 메뉴</a><span class="lb-sep" aria-hidden="true">|</span><b>Irregularity Register</b> <span class="lb-st">검토 중 · 기준 2026-11-26</span><span class="lb-sep" aria-hidden="true">|</span><a href="/share/qms-ui#register">바뀌는 점</a><span class="lb-sep" aria-hidden="true">|</span><a class="lb-q" href="/share/qms-ui#register-open">미결 3</a><span class="lb-note">시안 안내 줄 · 구현 대상 아님 · 이름 · 금액은 예시</span></div>
+<div class="lab-bar" role="note" aria-label="시안 안내"><a href="/share/qms-ui">← 시안 메뉴</a><span class="lb-sep" aria-hidden="true">|</span><b>Irregularity Register</b> <span class="lb-st">검토 중 · 기준 2026-12-02</span><span class="lb-sep" aria-hidden="true">|</span><a href="/share/qms-ui#register">바뀌는 점</a><span class="lb-sep" aria-hidden="true">|</span><a class="lb-q" href="/share/qms-ui#register-open">미결 3</a><span class="lb-note">시안 안내 줄 · 구현 대상 아님 · 이름 · 금액은 예시</span></div>
 <header class="gnb"><a class="logo" href="#">QMS</a>
 <nav aria-label="주 메뉴"><a href="#">Dashboard</a><a href="#" aria-current="page">Quality</a><a href="#">고객 P.P</a><a href="#">인증</a><a href="#">공지·게시판</a></nav>
 <span class="sp"></span><span class="lang"><b>Kor</b> · Eng</span><button type="button" class="gico" aria-label="알림"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button><a href="#" class="out">Logout</a></header>
@@ -282,13 +296,13 @@ body{margin:0;background:#F2F3F5;color:var(--ink);font-family:'Noto Sans KR','Ma
 <div class="actbar" id="actbar">
 <div class="ab1">
 <button type="button" id="snb-toggle" class="ico tog" aria-label="왼쪽 메뉴 접기" aria-expanded="true" title="왼쪽 메뉴 접기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-<nav class="crumb" aria-label="위치">Quality <span>›</span> Irregularity / Risk <span>›</span> <b>Irregularity Register</b></nav>
+<h1 class="ptitle">Irregularity Register</h1>
 <span class="sp"></span>
-<span class="sfld find"><input class="fld" placeholder="부적합 No. 로 불러오기" aria-label="부적합 No."><button type="button" class="ico" aria-label="불러오기" title="불러오기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button></span>
-<button type="button" class="btn">목록</button><button type="button" class="btn">Fine Save</button><button type="button" class="btn pri" id="save">Save</button>
+<span class="find"><input class="fld" placeholder="부적합 No." aria-label="부적합 No."><button type="button" class="btn">검색</button></span>
+<button type="button" class="btn">Fine Save</button><button type="button" class="btn pri" id="save">Save</button>
 </div>
-<dl class="keyinfo" aria-label="주요 정보"><div class="ki"><dt>부적합 No.</dt><dd>IR2611-0042</dd></div><div class="ki"><dt>Claim No.</dt><dd>CL2611-0042</dd></div><div class="ki"><dt>고객사</dt><dd>A전자 (예시)</dd></div><div class="ki"><dt>발생일</dt><dd>2026-11-19</dd></div><div class="ki"><dt>Risk</dt><dd><span class="pill">Minor</span></dd></div><div class="ki"><dt>Est. Loss</dt><dd>USD 5,857.14</dd></div><div class="ki"><dt>Result Close</dt><dd><span class="yn n">N</span></dd></div><div class="ki"><dt>CAPA Close</dt><dd><span class="yn y">Y</span></dd></div><div class="ki"><dt>등록</dt><dd>2026-11-20 · 담당자 A</dd></div></dl>
-<nav class="stabs" aria-label="구역 바로가기"><a href="#sec-detail">Detail</a><a href="#sec-order">Order Information</a><a href="#sec-report">Report</a><a href="#sec-closure">Closure</a><a href="#sec-mail">E-mail Receiver</a></nav>
+<div class="keyinfo" role="group" aria-label="주요 정보"><dl class="kids"><div class="ki"><dt>부적합 No.</dt><dd>IRRE2026112000001</dd></div><div class="ki"><dt>Claim No.</dt><dd>CLAIM2026112000001</dd></div></dl><dl class="kgrid"><div class="ki"><dt>고객사</dt><dd>A전자 (예시)</dd></div><div class="ki"><dt>발생일</dt><dd>2026-11-19</dd></div><div class="ki"><dt>Est. Loss</dt><dd>USD 5,857.14</dd></div><div class="ki"><dt>등록</dt><dd>2026-11-20 · 담당자 A</dd></div><div class="ki"><dt>Risk</dt><dd><span class="pill">Minor</span></dd></div><div class="ki"><dt>Result Close</dt><dd><span class="yn n">N</span></dd></div><div class="ki"><dt>CAPA Close</dt><dd><span class="yn y">Y</span></dd></div></dl></div>
+<nav class="stabs" aria-label="구역 바로가기"><a href="#sec-detail">Detail</a><a href="#sec-report">Report</a><a href="#sec-claim">Claim Settlement</a><a href="#sec-capa">CAPA</a><a href="#sec-mail">E-mail Receiver</a></nav>
 </div>
 <div class="content">
 <section class="sec" id="sec-detail" aria-labelledby="h-detail">
@@ -324,10 +338,8 @@ body{margin:0;background:#F2F3F5;color:var(--ink);font-family:'Noto Sans KR','Ma
 <label class="f" style="grid-column: span 2;"><span><i class="req">*</i>Estimated Loss Cost</span><span class="money"><select class="fld cur" aria-label="통화"><option>KRW</option><option>USD</option><option>EUR</option></select><input class="fld num" id="est" value="8,200,000" inputmode="decimal" aria-label="금액"><output class="usdv" id="estusd">≈ USD 5,857.14</output></span></label>
 </div>
 </div>
-</section>
-<section class="sec" id="sec-order" aria-labelledby="h-order">
-<header class="sec-h"><h2 id="h-order"><i class="req">*</i>Order Information</h2>
-<label class="chk"><input type="checkbox"> 오더 정보 없음 (Sea · Air · Rail 모드만)</label></header>
+<div class="subh" id="sec-order"><h3 id="h-order"><i class="req">*</i>Order Information</h3>
+<label class="chk"><input type="checkbox"> 오더 정보 없음 (Sea · Air · Rail 모드만)</label></div>
 <div class="zone">
 <div class="otabs" role="tablist" aria-label="오더 구분">
 <button type="button" role="tab" aria-selected="false">FF <b>0</b></button><button type="button" role="tab" aria-selected="false">CL(운송) <b>0</b></button><button type="button" role="tab" aria-selected="true">CL(입출고) <b>2</b></button><button type="button" role="tab" aria-selected="false">EC <b>0</b></button>
@@ -342,7 +354,7 @@ body{margin:0;background:#F2F3F5;color:var(--ink);font-family:'Noto Sans KR','Ma
 </div>
 </section>
 <section class="sec" id="sec-report" aria-labelledby="h-report">
-<header class="sec-h"><h2 id="h-report">Irregularity Report</h2><a class="sample" href="#sec-report">작성 예시 보기</a></header>
+<header class="sec-h"><h2 id="h-report">Irregularity Report</h2><span class="sec-btns bsc"><label style="display: flex; align-items: center; gap: 10px;"><span class="lbl">BSC 적기등록 Y/N :</span><select class="fld" style="width: 108px;"><option>Y</option><option>N</option></select></label><label style="display: flex; align-items: center; gap: 10px;"><span class="lbl">BSC 적기개선 Y/N :</span><select class="fld" style="width: 108px;"><option>Y</option><option>N</option></select></label><a class="sample" href="#sec-report">작성 예시 보기</a></span></header>
 <div class="rgrid">
 <div class="zone">
 <div class="fgrid two">
@@ -365,21 +377,7 @@ body{margin:0;background:#F2F3F5;color:var(--ink);font-family:'Noto Sans KR','Ma
 <div class="frow"><select class="fld" aria-label="옮길 위치"><option>CAPA 이행 증빙으로</option><option>Closure 첨부로</option></select><button type="button" class="btn">옮기기</button><span class="sp"></span><button type="button" class="btn">선택 파일 받기</button></div>
 </div>
 </div>
-</section>
-<section class="sec" id="sec-closure" aria-label="Irregularity Closure"><div class="closure">
-<header class="sec-h">
-<h2>Irregularity Closure</h2>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px;">
-<label style="display: flex; align-items: center; gap: 10px;"><span class="lbl">BSC 적기등록 Y/N :</span><select class="fld" style="width: 108px;"><option>Y</option><option>N</option></select></label>
-<label style="display: flex; align-items: center; gap: 10px;"><span class="lbl">BSC 적기개선 Y/N :</span><select class="fld" style="width: 108px;"><option>Y</option><option>N</option></select></label>
-<div style="display: flex; align-items: center; gap: 10px;"><span class="lbl">Result Close Y/N :</span><span class="fld ro" style="width: 36px; justify-content: center;">N</span></div>
-<div style="display: flex; align-items: center; gap: 10px;"><span class="lbl">CAPA Close Y/N :</span><span class="fld ro" style="width: 36px; justify-content: center;">Y</span></div>
-</div>
-</header>
-<div class="flow">
-<div class="sbl">
-<div class="mainc">
-<section aria-label="Progress and Result" class="zone">
+<div class="sbl"><div class="mainc"><section aria-label="Progress and Result" class="zone">
 <div class="zhead"><div class="zl"><span class="zt">Progress &amp; Result</span><div class="confirm"><span class="lbl">Confirm Date :</span><span class="fld ro" style="width: 168px;"></span></div></div>
 <div class="btns"><button class="btn" type="button">Withdraw Request</button><button class="btn" type="button">Request Re-submission</button><button class="btn" type="button">Confirm</button></div></div>
 <div class="panel">
@@ -394,54 +392,14 @@ body{margin:0;background:#F2F3F5;color:var(--ink);font-family:'Noto Sans KR','Ma
  - Clamp 지게차 작업 부주의에 따른 발생
  - 작업자 지속 교육 통한 핸들링 품질 개선</div>
 </div>
+</section></div><aside class="zone hist" aria-label="Progress & Result 이력"><div class="zhead"><span class="zt">History</span></div><ol class="tl"><li class="ti pr" data-k="PR"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg pr">PR</span><span class="code c-req">REQ</span><time>2026-11-23 10:32:40</time><span class="who">담당자</span></div><p class="tx" title="Request Confirmation">Request Confirmation</p></li><li class="ti pr" data-k="PR"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg pr">PR</span><span class="code c-reg">REG</span><time>2026-11-23 10:32:33</time><span class="who">담당자</span></div><p class="tx" title="지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생 - Clamp 지게차 작업 부주의에 따른 발생 - 작업자 지속 교육 통한 핸들링 품질 개선">지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생 - Clamp 지게차 작업 부주의에 따른 발생 - 작업자 지속 교육 통한 핸들링 품질 개선</p></li><li class="ti pr" data-k="PR"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg pr">PR</span><span class="code c-reg">REG</span><time>2026-11-23 10:31:53</time><span class="who">담당자</span></div><p class="tx" title="지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생 - Clamp 지게차 작업 부주의에 따른 발생">지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생 - Clamp 지게차 작업 부주의에 따른 발생</p></li><li class="ti pr" data-k="PR"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg pr">PR</span><span class="code c-reg">REG</span><time>2026-11-23 10:30:12</time><span class="who">담당자</span></div><p class="tx" title="지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생">지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생</p></li></ol><p class="sidenote">줄을 누르면 전체 내용.</p></aside></div>
 </section>
-<section aria-label="Cause Analysis and Preventive Action" class="zone">
-<div class="zhead"><div class="zl"><span class="zt">Cause Analysis &amp; Preventive Action (CAPA)</span><div class="confirm"><span class="lbl">Confirm Date :</span><span class="fld ro" style="width: 168px;">2026-11-24 08:51:40</span></div></div>
-<div class="btns"><button class="btn" type="button">Request Re-submission</button></div></div>
-<div class="panel">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
-<a href="#" style="font-size: 14px; color: #6B6B6B; text-decoration: none; font-weight: 500;">(click here for sample)</a>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;">
-<span class="lbl">Due Date :</span><span class="fld ro" style="width: 136px;">2026-12-23</span>
-<span class="lbl">Last Update :</span><span class="fld ro" style="width: 168px;">2026-11-23 10:31:53</span>
-</div>
-</div>
-<div class="memo">지게차 기사에 대한 주기적 파손 주의 교육 진행
- - 현장 관리자의 전체 지게차 작업자 대상 교육 중
-
-SCM팀 통한 수리 가능 제품 양품화 협의 (10/17, 11/13 협의 진행)</div>
-</div>
-<div class="evsec">
-<div class="evhead"><h2 class="cs-h"><span class="req">*</span>이행 증빙</h2><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-<select class="fld" style="width: 168px;" aria-label="이동 위치"><option>- Irregularity Report</option></select>
-<button class="btn" type="button">Move</button>
-<button class="btn" type="button">선택 파일 다운로드</button>
-</div></div>
-<div class="evbox"><table class="grid" style="min-width: 0;">
-<colgroup><col style="width: 64px;"><col style="width: 56px;"><col><col style="width: 200px;"><col style="width: 110px;"></colgroup>
-<thead><tr><th>번호</th><th><input type="checkbox" aria-label="파일 전체 선택"></th><th>파일명</th><th>등록일</th><th>다운로드</th></tr></thead>
-<tbody>
-<tr><td style="text-align: center;">1</td><td style="text-align: center;"><input type="checkbox" aria-label="파일 1 선택"></td><td style="text-align: center;">Damage prevention training 2026.10.07.pdf</td><td style="text-align: center;">2026-11-24 01:28:03</td><td style="text-align: center; color: #D3202F;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" role="img" aria-label="다운로드"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></td></tr>
-<tr><td style="text-align: center;">2</td><td style="text-align: center;"><input type="checkbox" aria-label="파일 2 선택"></td><td style="text-align: center;">Damage Prevention Training 2026.11.17.pptx</td><td style="text-align: center;">2026-11-24 01:28:06</td><td style="text-align: center; color: #D3202F;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" role="img" aria-label="다운로드"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></td></tr>
-<tr><td style="text-align: center;">3</td><td style="text-align: center;"><input type="checkbox" aria-label="파일 3 선택"></td><td style="text-align: center;">Damage Prevention Checklist 2026.11.20.xlsx</td><td style="text-align: center;">2026-11-24 01:28:09</td><td style="text-align: center; color: #D3202F;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" role="img" aria-label="다운로드"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></td></tr>
-</tbody>
-</table></div>
-</div>
-</section>
-</div>
-<aside class="zone side" aria-label="이력">
-<div class="zhead"><span class="zt">History</span>
-<div class="seg" role="group" aria-label="이력 필터">
-<button type="button" data-f="all" aria-pressed="true">전체 7</button><button type="button" data-f="PR" aria-pressed="false">PR 4</button><button type="button" data-f="CAPA" aria-pressed="false">CAPA 3</button>
-</div></div>
-<ol class="tl"><li class="ti capa" data-k="CAPA"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg capa">CAPA</span><span class="code c-cfm">CFM</span><time>2026-11-24 08:51:40</time><span class="who">확인자</span></div><p class="tx" title="Confirm">Confirm</p></li><li class="ti capa" data-k="CAPA"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg capa">CAPA</span><span class="code c-req">REQ</span><time>2026-11-23 10:33:06</time><span class="who">담당자</span></div><p class="tx" title="Request Confirmation">Request Confirmation</p></li><li class="ti pr" data-k="PR"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg pr">PR</span><span class="code c-req">REQ</span><time>2026-11-23 10:32:40</time><span class="who">담당자</span></div><p class="tx" title="Request Confirmation">Request Confirmation</p></li><li class="ti pr" data-k="PR"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg pr">PR</span><span class="code c-reg">REG</span><time>2026-11-23 10:32:33</time><span class="who">담당자</span></div><p class="tx" title="지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생 - Clamp 지게차 작업 부주의에 따른 발생 - 작업자 지속 교육 통한 핸들링 품질 개선">지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생 - Clamp 지게차 작업 부주의에 따른 발생 - 작업자 지속 교육 통한 핸들링 품질 개선</p></li><li class="ti pr" data-k="PR"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg pr">PR</span><span class="code c-reg">REG</span><time>2026-11-23 10:31:53</time><span class="who">담당자</span></div><p class="tx" title="지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생 - Clamp 지게차 작업 부주의에 따른 발생">지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생 - Clamp 지게차 작업 부주의에 따른 발생</p></li><li class="ti capa" data-k="CAPA"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg capa">CAPA</span><span class="code c-reg">REG</span><time>2026-11-23 10:31:53</time><span class="who">담당자</span></div><p class="tx" title="지게차 기사에 대한 주기적 파손 주의 교육 진행 - 현장 관리자의 전체 지게차 작업자 대상 교육 중 SCM팀 통한 수리 가능 제품 양품화 협의 (10/17, 11/13 협의 진행)">지게차 기사에 대한 주기적 파손 주의 교육 진행 - 현장 관리자의 전체 지게차 작업자 대상 교육 중 SCM팀 통한 수리 가능 제품 양품화 협의 (10/17, 11/13 협의 진행)</p></li><li class="ti pr" data-k="PR"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg pr">PR</span><span class="code c-reg">REG</span><time>2026-11-23 10:30:12</time><span class="who">담당자</span></div><p class="tx" title="지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생">지게차 기사 오퍼레이션(입고, 적치/보관, 출하) 작업 시 핸들링 이슈에 따른 데미지 발생</p></li></ol>
-<p class="sidenote">PR · CAPA 이력을 시간순으로 한곳에 모음. 줄을 누르면 전체 내용.</p>
-</aside>
-</div>
+<section class="sec" id="sec-claim" aria-labelledby="h-claim">
+<header class="sec-h"><h2 id="h-claim"><i class="req">*</i>Claim Settlement</h2></header>
 <div class="csw zone"><section aria-label="Claim Settlement" style="background: #fff; padding: 14px 16px 16px; border-top: 1px solid #EEEEEE;">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 10px;">
 <div style="display: flex; align-items: center; gap: 8px;">
-<h2 class="cs-h"><span class="req">*</span>Claim Settlement<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="margin-left: 4px;"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.7"></path><path d="M12 17.2v.3"></path></svg></h2>
+
 
 </div>
 <div role="group" aria-label="요약 (USD)" style="display: flex; flex-wrap: wrap; align-items: stretch; background: #fff; border: 1px solid #D8D8D8; border-radius: 6px; overflow: hidden; min-height: 36px; box-sizing: border-box; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
@@ -551,8 +509,43 @@ SCM팀 통한 수리 가능 제품 양품화 협의 (10/17, 11/13 협의 진행)
 
 </div>
 </section></div>
+</section>
+<section class="sec" id="sec-capa" aria-labelledby="h-capa">
+<header class="sec-h"><h2 id="h-capa">CAPA</h2></header>
+<div class="sbl"><div class="mainc"><section aria-label="Cause Analysis and Preventive Action" class="zone">
+<div class="zhead"><div class="zl"><span class="zt">Cause Analysis &amp; Preventive Action (CAPA)</span><div class="confirm"><span class="lbl">Confirm Date :</span><span class="fld ro" style="width: 168px;">2026-11-24 08:51:40</span></div></div>
+<div class="btns"><button class="btn" type="button">Request Re-submission</button></div></div>
+<div class="panel">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+<a href="#" style="font-size: 14px; color: #6B6B6B; text-decoration: none; font-weight: 500;">(click here for sample)</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;">
+<span class="lbl">Due Date :</span><span class="fld ro" style="width: 136px;">2026-12-23</span>
+<span class="lbl">Last Update :</span><span class="fld ro" style="width: 168px;">2026-11-23 10:31:53</span>
 </div>
-</div></section>
+</div>
+<div class="memo">지게차 기사에 대한 주기적 파손 주의 교육 진행
+ - 현장 관리자의 전체 지게차 작업자 대상 교육 중
+
+SCM팀 통한 수리 가능 제품 양품화 협의 (10/17, 11/13 협의 진행)</div>
+</div>
+<div class="evsec">
+<div class="evhead"><h2 class="cs-h"><span class="req">*</span>이행 증빙</h2><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+<select class="fld" style="width: 168px;" aria-label="이동 위치"><option>- Irregularity Report</option></select>
+<button class="btn" type="button">Move</button>
+<button class="btn" type="button">선택 파일 다운로드</button>
+</div></div>
+<div class="evbox"><table class="grid" style="min-width: 0;">
+<colgroup><col style="width: 64px;"><col style="width: 56px;"><col><col style="width: 200px;"><col style="width: 110px;"></colgroup>
+<thead><tr><th>번호</th><th><input type="checkbox" aria-label="파일 전체 선택"></th><th>파일명</th><th>등록일</th><th>다운로드</th></tr></thead>
+<tbody>
+<tr><td style="text-align: center;">1</td><td style="text-align: center;"><input type="checkbox" aria-label="파일 1 선택"></td><td style="text-align: center;">Damage prevention training 2026.10.07.pdf</td><td style="text-align: center;">2026-11-24 01:28:03</td><td style="text-align: center; color: #D3202F;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" role="img" aria-label="다운로드"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></td></tr>
+<tr><td style="text-align: center;">2</td><td style="text-align: center;"><input type="checkbox" aria-label="파일 2 선택"></td><td style="text-align: center;">Damage Prevention Training 2026.11.17.pptx</td><td style="text-align: center;">2026-11-24 01:28:06</td><td style="text-align: center; color: #D3202F;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" role="img" aria-label="다운로드"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></td></tr>
+<tr><td style="text-align: center;">3</td><td style="text-align: center;"><input type="checkbox" aria-label="파일 3 선택"></td><td style="text-align: center;">Damage Prevention Checklist 2026.11.20.xlsx</td><td style="text-align: center;">2026-11-24 01:28:09</td><td style="text-align: center; color: #D3202F;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" role="img" aria-label="다운로드"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></td></tr>
+</tbody>
+</table></div>
+</div>
+</section></div><aside class="zone hist" aria-label="CAPA 이력"><div class="zhead"><span class="zt">History</span></div><ol class="tl"><li class="ti capa" data-k="CAPA"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg capa">CAPA</span><span class="code c-cfm">CFM</span><time>2026-11-24 08:51:40</time><span class="who">확인자</span></div><p class="tx" title="Confirm">Confirm</p></li><li class="ti capa" data-k="CAPA"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg capa">CAPA</span><span class="code c-req">REQ</span><time>2026-11-23 10:33:06</time><span class="who">담당자</span></div><p class="tx" title="Request Confirmation">Request Confirmation</p></li><li class="ti capa" data-k="CAPA"><span class="dot" aria-hidden="true"></span><div class="tmeta"><span class="tg capa">CAPA</span><span class="code c-reg">REG</span><time>2026-11-23 10:31:53</time><span class="who">담당자</span></div><p class="tx" title="지게차 기사에 대한 주기적 파손 주의 교육 진행 - 현장 관리자의 전체 지게차 작업자 대상 교육 중 SCM팀 통한 수리 가능 제품 양품화 협의 (10/17, 11/13 협의 진행)">지게차 기사에 대한 주기적 파손 주의 교육 진행 - 현장 관리자의 전체 지게차 작업자 대상 교육 중 SCM팀 통한 수리 가능 제품 양품화 협의 (10/17, 11/13 협의 진행)</p></li></ol><p class="sidenote">줄을 누르면 전체 내용.</p></aside></div>
+</section>
 <section class="sec" id="sec-mail" aria-labelledby="h-mail">
 <header class="sec-h"><h2 id="h-mail">E-mail Receiver</h2><span class="sec-btns"><button type="button" class="cfi dark" aria-label="받는 사람 추가" title="받는 사람 추가"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="cfi" aria-label="선택한 받는 사람 빼기" title="선택한 받는 사람 빼기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></span></header>
 <div class="zone">
@@ -746,6 +739,8 @@ SCM팀 통한 수리 가능 제품 양품화 협의 (10/17, 11/13 협의 진행)
   // toast for top buttons (draft)
   function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1800); }
   document.getElementById('save').addEventListener('click', function () { toast('저장했습니다 (시안 — 실제 저장 안 함)'); });
+  // History (PR · CAPA 따로): 줄을 누르면 전체 내용
+  document.querySelectorAll('.hist .tl').forEach(function (tl) { tl.addEventListener('click', function (e) { var li = e.target.closest('.ti'); if (li) li.classList.toggle('open'); }); });
   // screen tuning panel
   var PRE = {"촘촘": [28, 28, 10, 12, 8, 3, 13], "보통": [32, 32, 14, 18, 12, 6, 14], "넉넉": [36, 36, 18, 24, 16, 9, 15]}, KEYS = ["ctl-h", "btn-h", "btn-px", "zone-pad", "gap", "cell-py", "fs", "main-w"];
   var panel = document.getElementById('tune'), btn = document.getElementById('tunebtn'), ranges = [].slice.call(panel.querySelectorAll('input[type=range]'));
@@ -772,5 +767,5 @@ SCM팀 통한 수리 가능 제품 양품화 협의 (10/17, 11/13 협의 진행)
   document.getElementById('snb-toggle').addEventListener('click', function () { var s = document.querySelector('.shell'); s.classList.toggle('mini'); this.setAttribute('aria-expanded', String(!s.classList.contains('mini'))); });
 })();
 </script>
-<div class="chg-tip" id="chg-tip" role="status" hidden><div><b></b><span></span> <a href="/share/qms-ui#register">바뀌는 점 전체</a></div><button type="button" aria-label="닫기">×</button></div><script>(function(){var M={"REG-01": ["#save", "parent", "저장 버튼 — 목록 · Fine Save · Save를 맨 위 고정 바 오른쪽에"], "REG-02": [".keyinfo", "self", "주요 정보 — 고정 바 둘째 줄에 부적합 No. · Claim No. · 고객사 · 발생일 · Risk · Est. Loss · Result / CAPA Close · 등록"], "REG-03": [".stabs", "self", "구역 이동 — 고정 바 셋째 줄 구역 탭 (Detail · Order · Report · Closure · E-mail), 지금 보는 구역 표시"], "REG-04": ["#sec-detail", "self", "Detail 입력칸 — 기본 / 일정 · 담당 / 귀책 · 위험 세 묶음, 4열 고정"], "REG-05": ["#estusd", "parent", "Estimated Loss — 입력하면 옆에 USD 환산 값이 바로 보임 (예시 환율)"], "REG-06": [".otabs", "parent", "Order Information — 모드 탭에 건수 표시, 조회 버튼은 선택한 탭에 하나"], "REG-07": [".sfld.find", "self", "불러오기 — 고정 바에서 부적합 No.로 바로 불러오기"], "REG-08": ["#snb-toggle", "self", "왼쪽 메뉴 — 고정 바 ‹ 버튼으로 접기 · 펴기"], "REG-09": ["#sec-closure", "self", "Closure 구역 — 비용 정산 시안(CLS-01~)을 그대로 넣음"]};var tip=document.getElementById("chg-tip");function clr(){document.querySelectorAll(".chg-on").forEach(function(e){e.classList.remove("chg-on")});tip.hidden=true}function go(){clr();var k=decodeURIComponent(location.hash.slice(1)),t=M[k];if(!t)return;var e=document.querySelector(t[0]);if(!e)return;if(t[1]==="parent")e=e.parentElement;else if(t[1]==="prev")e=e.previousElementSibling;if(!e)return;e.classList.add("chg-on");tip.querySelector("b").textContent=k;tip.querySelector("span").textContent=t[2];tip.hidden=false;setTimeout(function(){e.scrollIntoView({block:"center"})},60)}tip.querySelector("button").addEventListener("click",function(){clr();history.replaceState(null,"",location.pathname+location.search)});addEventListener("hashchange",go);if(document.readyState==="complete")go();else addEventListener("load",go)})();</script></body>
+<div class="chg-tip" id="chg-tip" role="status" hidden><div><b></b><span></span> <a href="/share/qms-ui#register">바뀌는 점 전체</a></div><button type="button" aria-label="닫기">×</button></div><script>(function(){var M={"REG-01": ["#save", "parent", "저장 버튼 — Fine Save · Save를 맨 위 고정 바 오른쪽에 (목록 버튼은 뺌)"], "REG-02": [".keyinfo", "self", "주요 정보 — 고정 바 둘째 줄. 왼쪽에 부적합 No.(IRRE…) · Claim No.(CLAIM…) 두 줄, 오른쪽에 고객사 · 발생일 · Risk · Est. Loss · Result / CAPA Close · 등록 두 줄"], "REG-03": [".stabs", "self", "구역 이동 — 고정 바 셋째 줄 구역 탭 (Detail · Report · Claim Settlement · CAPA · E-mail Receiver), 지금 보는 구역 표시"], "REG-04": ["#sec-detail", "self", "Detail 입력칸 — 기본 / 일정 · 담당 / 귀책 · 위험 세 묶음, 4열 고정. 묶음 제목은 진한 글자"], "REG-05": ["#estusd", "parent", "Estimated Loss — 입력하면 옆에 USD 환산 값이 바로 보임 (예시 환율)"], "REG-06": [".otabs", "parent", "Order Information — Detail 구역 안으로 합침. 모드 탭에 건수 표시, 조회 버튼은 선택한 탭에 하나"], "REG-07": [".find", "self", "불러오기 — 고정 바에서 부적합 No. 입력 후 오른쪽 [검색] 버튼"], "REG-08": ["#snb-toggle", "self", "왼쪽 메뉴 — 고정 바 ‹ 버튼으로 접기 · 펴기"], "REG-09": ["#sec-claim", "self", "Closure 구역 — Progress & Result는 Report 구역 아래로, Claim Settlement · CAPA는 각각 구역으로 (비용 정산 CLS-01~ 그대로). History는 PR · CAPA 옆에 따로"], "REG-10": [".ptitle", "self", "화면 제목 — Irregularity Register 제목만"]};var tip=document.getElementById("chg-tip");function clr(){document.querySelectorAll(".chg-on").forEach(function(e){e.classList.remove("chg-on")});tip.hidden=true}function go(){clr();var k=decodeURIComponent(location.hash.slice(1)),t=M[k];if(!t)return;var e=document.querySelector(t[0]);if(!e)return;if(t[1]==="parent")e=e.parentElement;else if(t[1]==="prev")e=e.previousElementSibling;if(!e)return;e.classList.add("chg-on");tip.querySelector("b").textContent=k;tip.querySelector("span").textContent=t[2];tip.hidden=false;setTimeout(function(){e.scrollIntoView({block:"center"})},60)}tip.querySelector("button").addEventListener("click",function(){clr();history.replaceState(null,"",location.pathname+location.search)});addEventListener("hashchange",go);if(document.readyState==="complete")go();else addEventListener("load",go)})();</script></body>
 </html>
