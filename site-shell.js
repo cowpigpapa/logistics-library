@@ -19,7 +19,9 @@
         + '<a href="/csat-radar">고객만족도 레이더<small>조직별 항목 점수·전년·경쟁사 비교</small></a>'
         + '<a href="/term-review">용어 검수표<small>바뀐 용어 판정</small></a>'
         + '<a href="/linkcheck">링크 점검<small>문서 속 바깥 링크 상태</small></a>'
-        + '<a href="/lab">작업 중<small>검토 중인 설계안·화면 시안</small></a></div></details>');
+        + '<a href="/share/qms-register">QMS 화면 시안<small>Irregularity Register (한글 · English · PNG)</small></a>'
+        + '<a href="/lab/qms-2026">QMS 신규 유형<small>2026 부적합 재분류 엑셀 (암호)</small></a>'
+        + '<a href="/lab/reade">ReadE<small>영어 읽기 크롬 확장 내려받기</small></a></div></details>');
     }
   } catch (_) {}
   // 색인 페이지 안에 끼워 열린 도구(?embed=1)는 머리줄·푸터 없이 보여 준다.
