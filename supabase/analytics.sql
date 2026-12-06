@@ -1,5 +1,5 @@
--- 원본: ONHARU 방문자 DB(onharu-analytics). 5개 사이트 공용. 사이트 쪽 호출은 site-shell.js.
--- 방문자 DB(onharu-analytics, ref yihsukyedtlsdbexthlu): 5개 사이트 공용 방문 기록과 카운터.
+-- 원본: ONHARU 방문자 DB(onharu-analytics). 7개 사이트 공용(2026-12-06 jangjjagi·putting 추가). 사이트 쪽 호출은 site-shell.js.
+-- 방문자 DB(onharu-analytics, ref yihsukyedtlsdbexthlu): 7개 사이트 공용 방문 기록과 카운터.
 -- visit_log: IP 포함 원본, 30일 보관. site_daily: 사이트·날짜별 합계(개인정보 없음), 계속 보관.
 
 create table if not exists public.visit_log (
@@ -40,7 +40,7 @@ declare
   today date := (now() at time zone 'Asia/Seoul')::date;
   new_visitor boolean;
 begin
-  if p_site is null or p_site not in ('library', 'cubestow', 'lottolab', 'diary', 'portfolio') then
+  if p_site is null or p_site not in ('library', 'cubestow', 'lottolab', 'diary', 'portfolio', 'jangjjagi', 'putting') then
     return;
   end if;
   -- 검색엔진 크롤러와 자동화 브라우저는 기록하지 않는다
@@ -101,7 +101,7 @@ as $$
   select s.site,
          coalesce(max(d.visitors) filter (where d.day = (now() at time zone 'Asia/Seoul')::date), 0)::integer,
          coalesce(sum(d.visitors), 0)
-  from (values ('library'), ('cubestow'), ('lottolab'), ('diary'), ('portfolio')) as s(site)
+  from (values ('library'), ('cubestow'), ('lottolab'), ('diary'), ('portfolio'), ('jangjjagi'), ('putting')) as s(site)
   left join public.site_daily d on d.site = s.site
   group by s.site;
 $$;
