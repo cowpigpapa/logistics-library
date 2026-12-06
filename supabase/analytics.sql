@@ -1,6 +1,6 @@
 -- 원본: ONHARU 방문자 DB(onharu-analytics). 7개 사이트 공용(2026-12-06 jangjjagi·putting 추가). 사이트 쪽 호출은 site-shell.js.
 -- 방문자 DB(onharu-analytics, ref yihsukyedtlsdbexthlu): 7개 사이트 공용 방문 기록과 카운터.
--- visit_log: IP 포함 원본, 30일 보관. site_daily: 사이트·날짜별 합계(개인정보 없음), 계속 보관.
+-- visit_log: IP·국가 포함 원본, 30일 보관. 국가는 Cloudflare 가 붙이는 cf-ipcountry(2글자, 2026-12-06부터). site_daily: 사이트·날짜별 합계(개인정보 없음), 계속 보관.
 
 create table if not exists public.visit_log (
   id bigint generated always as identity primary key,
@@ -9,8 +9,10 @@ create table if not exists public.visit_log (
   path text,
   referrer text,
   ip inet,
-  user_agent text
+  user_agent text,
+  country text
 );
+alter table public.visit_log add column if not exists country text;
 create index if not exists visit_log_created_at_idx on public.visit_log (created_at);
 create index if not exists visit_log_site_ip_idx on public.visit_log (site, ip, created_at);
 
@@ -37,6 +39,8 @@ declare
   ua text := left(headers ->> 'user-agent', 300);
   raw_ip text;
   client_ip inet;
+  -- XX(모름)·T1(Tor)은 국가로 보지 않는다
+  client_country text := case when upper(trim(headers ->> 'cf-ipcountry')) ~ '^[A-Z]{2}$' and upper(trim(headers ->> 'cf-ipcountry')) not in ('XX', 'T1') then upper(trim(headers ->> 'cf-ipcountry')) end;
   today date := (now() at time zone 'Asia/Seoul')::date;
   new_visitor boolean;
 begin
@@ -78,8 +82,8 @@ begin
       and created_at >= (today::timestamp at time zone 'Asia/Seoul')
   );
 
-  insert into public.visit_log (site, path, referrer, ip, user_agent)
-  values (p_site, left(p_path, 200), left(p_referrer, 300), client_ip, ua);
+  insert into public.visit_log (site, path, referrer, ip, user_agent, country)
+  values (p_site, left(p_path, 200), left(p_referrer, 300), client_ip, ua, client_country);
 
   insert into public.site_daily (site, day, visitors, page_views)
   values (p_site, today, case when new_visitor then 1 else 0 end, 1)
