@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://logistics.onharu.app/sitemap.xml
+
+#DaumWebMasterTool:e2da1ed672716d4a7b00d0191627e126d28cb339ea2aa86b9cf5f1037707a070:/LuF4reHt4HNqzRw5Ko4bw==
