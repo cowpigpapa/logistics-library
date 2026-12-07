@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>QMS 현상×원인 대시보드 · 작업 중 · Logistics Library</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261004-01">
+<style>
+/* 관리자 전용. QMS 내려받기 파일(xlsx)을 브라우저 안에서만 읽어 현상×원인을 집계한다. 파일은 서버로 보내지 않는다. */
+:root{--bg:#eef1f4;--paper:#fff;--ink:#191919;--muted:#5d6670;--line:#d3d9df;--grid:#e6eaee;--blue:#1f5fbf;--f:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;
+--s100:#cce3fd;--s150:#b6d5f8;--s200:#9dc8f7;--s250:#84b9f3;--s300:#6aabf1;--s400:#338ced;--s450:#257de0;--s500:#2370cd;--s550:#1b64be;--s600:#1757ac;--s650:#0f4a96;--s700:#0e3d7e;
+--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--cx:#b9c0c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--f)}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 16px;background:#fff8e1;border-bottom:1px solid #e9d9a6;font-size:13px;color:#5c4a12}
+.lab-bar a{color:var(--blue);font-weight:700;text-decoration:none}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 16px 56px;display:grid;gap:14px}
+h1{margin:0;font-size:21px}
+h2{margin:0 0 8px;font-size:15px}
+.muted{color:var(--muted)}
+p{margin:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.drop{display:grid;gap:8px;place-items:center;text-align:center;padding:22px;border:2px dashed #aab6c2;border-radius:8px;background:#f8fafc;cursor:pointer}
+.drop.over{border-color:var(--blue);background:#eef5ff}
+.drop b{font-size:15px}
+button,select,input{font:inherit}
+button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.filters label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
+.filters select,.filters input[type=month]{min-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg button+button{margin-left:-1px}
+.groups{display:flex;gap:10px;align-items:center;min-height:34px;color:var(--ink);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-size:24px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--muted)}
+.wrap>*,#app>*,.split>*{min-width:0}
+.hm-wrap{overflow:auto;max-height:78vh}
+table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.hm th,.hm td{border-right:2px solid #fff;border-bottom:2px solid #fff;padding:0;font-size:12px}
+.hm thead th{position:sticky;top:0;z-index:2;background:#fff;color:var(--muted);font-weight:700;vertical-align:bottom;padding:4px 4px 6px;min-width:58px;max-width:90px;line-height:1.25}
+.hm thead th.rh{left:0;z-index:3;text-align:left}
+.hm th.rh{position:sticky;left:0;z-index:1;background:#fff;text-align:left;font-weight:400;padding:4px 10px 4px 4px;white-space:nowrap;min-width:230px;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+.hm tr.grp th.rh{font-weight:800;color:var(--ink);padding-top:10px}
+.hm td.c{height:28px;text-align:right;padding:0 6px;cursor:pointer;color:var(--ink)}
+.hm td.c.dk{color:#fff}
+.hm td.c.z{color:#b7bec6;cursor:default}
+.hm td.c:hover:not(.z),.hm td.c.sel{outline:2px solid var(--ink);outline-offset:-2px}
+.hm td.t,.hm th.t{background:#f3f5f7;font-weight:800;text-align:right;padding:0 6px}
+.hm tfoot td,.hm tfoot th{border-top:2px solid var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.ramp{display:inline-flex;gap:2px}.ramp i{margin:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:980px){.split{grid-template-columns:1fr}}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:150px 1fr 92px;gap:8px;align-items:center;cursor:pointer;font-size:12px}
+.bar:hover .lbl{text-decoration:underline}
+.bar .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .trk{height:16px;background:var(--grid);border-radius:0 4px 4px 0}
+.bar .fill{height:100%;background:var(--c1);border-radius:0 4px 4px 0}
+.bar .num{text-align:right;font-variant-numeric:tabular-nums}
+.bar.sel .lbl{font-weight:800}
+svg text{font-family:var(--f)}
+.tip{position:fixed;z-index:20;pointer-events:none;background:#191919;color:#fff;padding:7px 9px;border-radius:6px;font-size:12px;line-height:1.45;max-width:340px;display:none}
+.list{overflow:auto;max-height:520px}
+.list table{width:100%}
+.list th,.list td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top;font-size:12px}
+.list thead th{position:sticky;top:0;background:#f3f5f7;z-index:1}
+.list td.n{text-align:right;white-space:nowrap}
+.list td.no{white-space:nowrap}
+.list a{color:var(--blue)}
+.row-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.row-head h2{margin:0}
+.note{font-size:12px;color:var(--muted)}
+.msg{min-height:1.4em}.msg.bad{color:#9a2f22}.msg.ok{color:#1a6648}
+.hide{display:none!important}
+details summary{cursor:pointer;font-weight:700}
+.unm td,.unm th{padding:4px 8px;border-bottom:1px solid var(--grid);font-size:12px;text-align:left}
+</style>
+</head>
+<body>
+<div class="lab-bar"><a href="/">← Logistics Library</a><span>관리자 전용 · 작업 중</span></div>
+<main class="wrap">
+  <div>
+    <h1>QMS 현상×원인 대시보드</h1>
+    <p class="muted">QMS에서 내려받은 원본 엑셀(전체 열)을 올리면 Occurence·Cause 열의 현상·원인 코드를 읽어 교차 분석합니다. 파일은 이 브라우저 안에서만 읽고 서버로 보내지 않습니다.</p>
+  </div>
+
+  <label class="card drop" id="drop">
+    <b>원본 엑셀 파일을 끌어다 놓거나 눌러서 고르세요</b>
+    <span class="muted">여러 파일 가능(기간별 내려받기 3개 등). 같은 Irre. No.는 한 번만 셉니다.</span>
+    <input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv" multiple class="hide">
+    <span class="msg" id="msg"></span>
+  </label>
+
+  <section id="app" class="hide" style="display:grid;gap:14px">
+    <div class="card filters" id="filters">
+      <label>기간(발생일) 시작<input type="month" id="fFrom"></label>
+      <label>끝<input type="month" id="fTo"></label>
+      <label>Irre. Group<span class="groups" id="fGroup"></span></label>
+      <label>Mode<select id="fMode"></select></label>
+      <label>Biz. Unit<select id="fBiz"></select></label>
+      <label>발생 구간<select id="fArea"></select></label>
+      <label>등록 국가<select id="fNation"></select></label>
+      <label>귀책(Resp. Group)<select id="fResp"></select></label>
+      <label>값<span class="seg" id="fMetric"><button data-v="n" class="on">건수</button><button data-v="usd">손실액(USD)</button></span></label>
+      <label>원인 축<span class="seg" id="fAxis"><button data-v="g" class="on">대분류</button><button data-v="i">항목</button></span></label>
+      <button id="reset">필터 초기화</button>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="card">
+      <div class="row-head">
+        <h2 id="hmTitle">현상 × 원인</h2>
+        <span class="note">칸을 누르면 아래 목록에 해당 건이 나옵니다 · <button id="csv">표 CSV 내려받기</button></span>
+      </div>
+      <div class="hm-wrap"><table class="hm" id="hm"></table></div>
+      <div class="legend" id="hmLegend"></div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <h2 id="cbTitle">원인 대분류별</h2>
+        <div class="bars" id="cbars"></div>
+      </div>
+      <div class="card">
+        <h2 id="mTitle">월별 현상 대분류</h2>
+        <div id="month"></div>
+        <div class="legend" id="mLegend"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-head">
+        <h2 id="lTitle">선택한 건</h2>
+        <span class="note"><button id="lcsv">목록 CSV 내려받기</button> <button id="lclear">선택 해제</button></span>
+      </div>
+      <div class="list"><table id="list"></table></div>
+      <p class="note" id="lNote"></p>
+    </div>
+
+    <div class="card">
+      <details id="unmBox">
+        <summary id="unmSum">코드로 읽지 못한 값</summary>
+        <p class="note" style="margin:6px 0">Occurence·Cause 칸 맨 앞의 코드(예: C2, U1)나 항목 이름으로 읽습니다. 아래 값은 체계에 없는 값이라 표에서 '읽지 못함'으로 셉니다.</p>
+        <table class="unm" id="unm"></table>
+      </details>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>설정: Irre. No. 링크</summary>
+        <p class="note" style="margin:6px 0">QMS 상세 화면 주소를 넣으면 목록의 Irre. No.가 링크가 됩니다. 번호 자리에 {no}를 쓰세요. 이 브라우저에만 저장됩니다.</p>
+        <input id="linkTpl" style="width:100%;min-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:6px" placeholder="https://…/main.do?…&irreNo={no}">
+      </details>
+    </div>
+  </section>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code":"O1","name":"장기체화","group":"운영이슈"},{"code":"O2","name":"운송지연","group":"운영이슈"},{"code":"O3","name":"세관·행정·법률·규제 위반","group":"운영이슈"},{"code":"O4","name":"재고차이(창고·보관)","group":"운영이슈"},{"code":"O5","name":"오출고·오배송","group":"운영이슈"},{"code":"O6","name":"유휴비용(미사용 비용 지불)","group":"운영이슈"},{"code":"O7","name":"정산이슈(과청구·오청구·미청구)","group":"운영이슈"},{"code":"O8","name":"엠바고(선적거부)","group":"운영이슈"},{"code":"O9","name":"계약·서비스 기준 미준수","group":"운영이슈"},{"code":"O10","name":"서류 관리 이슈 (OBL 미회수, 분실 등)","group":"운영이슈"},{"code":"C1","name":"포장파손(포장손상,오염,개봉,수침)","group":"고객화물"},{"code":"C2","name":"제품파손(외관손상,오염,고장,변질,수침)","group":"고객화물"},{"code":"C3","name":"제품분실·도난·강도","group":"고객화물"},{"code":"C4","name":"온도이탈","group":"고객화물"},{"code":"C5","name":"봉인훼손,변경","group":"고객화물"},{"code":"F1","name":"시설 파손","group":"시설·장비"},{"code":"F2","name":"작업장비 파손·분실","group":"시설·장비"},{"code":"T1","name":"컨테이너 파손·분실","group":"운송장비"},{"code":"T2","name":"트레일러·샤시 파손·분실","group":"운송장비"},{"code":"T3","name":"차량 파손","group":"운송장비"},{"code":"H1","name":"인명사고","group":"인명사고"}],"cau":[{"code":"P1","name":"화물 취급 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P2","name":"작업 장비 조작 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P3","name":"피킹·검수·라벨 실수","group":"휴먼에러(당사·위탁운영)"},{"code":"P4","name":"정보·서류 오류","group":"휴먼에러(당사·위탁운영)"},{"code":"P5","name":"표준절차·지시 미준수","group":"휴먼에러(당사·위탁운영)"},{"code":"P6","name":"계약·운영 조건 불일치","group":"휴먼에러(당사·위탁운영)"},{"code":"P7","name":"계약·사전 검토 미흡","group":"휴먼에러(당사·위탁운영)"},{"code":"L1","name":"포장 불량","group":"포장·적재·화물"},{"code":"L2","name":"적재·고박 불량","group":"포장·적재·화물"},{"code":"L3","name":"화물 고유 결함(보냉제·패시브박스 결함)","group":"포장·적재·화물"},{"code":"E1","name":"운송장비 고장","group":"설비·시스템 결함"},{"code":"E2","name":"시설·작업환경 결함","group":"설비·시스템 결함"},{"code":"E3","name":"IT 시스템 오류","group":"설비·시스템 결함"},{"code":"N1","name":"결로·습기","group":"환경 요인"},{"code":"N2","name":"강우 노출","group":"환경 요인"},{"code":"N3","name":"외기 온도·해충·이물·타 화물 영향","group":"환경 요인"},{"code":"R1","name":"창고 부족","group":"운영 여건"},{"code":"R2","name":"선복부족","group":"운영 여건"},{"code":"R3","name":"항만·터미널·운송 혼잡(물량 증가, 장비 부족)","group":"운영 여건"},{"code":"R4","name":"일정 변경(기항 생략·Roll-over·환적 차질)","group":"운영 여건"},{"code":"R5","name":"인력 부족(연휴·휴무·미충원)","group":"운영 여건"},{"code":"X1","name":"세관·검역 검사","group":"외부 영향"},{"code":"X2","name":"화주·수하인 사정","group":"외부 영향"},{"code":"X3","name":"운송사·터미널 작업 실수","group":"외부 영향"},{"code":"S1","name":"도난","group":"보안"},{"code":"S2","name":"강도·하이재킹","group":"보안"},{"code":"S3","name":"사기·위조·해킹·고의 훼손","group":"보안"},{"code":"A1","name":"도로 교통사고","group":"사고"},{"code":"A2","name":"선박·항공기·철도 사고","group":"사고"},{"code":"A3","name":"항만·터미널 사고","group":"사고"},{"code":"A4","name":"창고 시설물 사고(랙붕괴·적치물 전도)","group":"사고"},{"code":"D1","name":"자연재해(홍수·태풍·지진)","group":"불가항력"},{"code":"D2","name":"전쟁·파업·폭동·사회 불안","group":"불가항력"},{"code":"U1","name":"원인 미상","group":"원인 미상"},{"code":"U2","name":"컨테이너 구멍·노후","group":"원인 미상"},{"code":"U3","name":"기타(확인요망)","group":"원인 미상"}],"ogroups":["운영이슈","고객화물","시설·장비","운송장비","인명사고"],"cgroups":["휴먼에러(당사·위탁운영)","포장·적재·화물","설비·시스템 결함","환경 요인","운영 여건","외부 영향","보안","사고","불가항력","원인 미상"]};
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const OCC = TAX.occ, CAU = TAX.cau, OG = TAX.ogroups, CG = TAX.cgroups;
+  const OBY = Object.fromEntries(OCC.map(o => [o.code, o])), CBY = Object.fromEntries(CAU.map(c => [c.code, c]));
+  const GCOL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];
+  const RAMP = ['--s100', '--s150', '--s200', '--s250', '--s300', '--s400', '--s450', '--s500', '--s550', '--s600', '--s650', '--s700'];
+  const NA = '미입력', BAD = '읽지 못함';
+  const fmt = n => n.toLocaleString('ko-KR', { maximumFractionDigits: 0 });
+  const usd = n => '$' + fmt(n);
+  const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+  const short = n => n.replace(/\s*\(.*\)\s*$/, '');
+  const ONAME = new Map(), CNAME = new Map();
+  for (const o of OCC) { ONAME.set(norm(o.name), o.code); ONAME.set(norm(short(o.name)), o.code); }
+  for (const c of CAU) { CNAME.set(norm(c.name), c.code); CNAME.set(norm(short(c.name)), c.code); }
+
+  // 값 → 코드. 맨 앞 코드(C2, U1) 우선, 없으면 항목 이름. 빈칸은 미입력, 못 읽으면 '?값'
+  function occCode(v) {
+    v = String(v ?? '').trim(); if (!v) return NA;
+    const m = v.match(/^([OCFTH]\d{1,2})(?!\d)/i); if (m && OBY[m[1].toUpperCase()]) return m[1].toUpperCase();
+    if (/^미분류/.test(v)) return '미분류';
+    return ONAME.get(norm(v)) || '?' + v;
+  }
+  function cauCode(v) {
+    v = String(v ?? '').trim(); if (!v) return NA;
+    const m = v.match(/^([PLENRXSADU]\d)(?!\d)/i); if (m && CBY[m[1].toUpperCase()]) return m[1].toUpperCase();
+    if (/^미기재/.test(v)) return '미기재';
+    return CNAME.get(norm(v)) || '?' + v;
+  }
+  const oGroup = c => OBY[c] ? OBY[c].group : (c.startsWith('?') ? BAD : c);
+  const cGroup = c => CBY[c] ? CBY[c].group : (c.startsWith('?') ? BAD : c);
+
+  // ---------- 파일 읽기 (Web Worker에서 SheetJS로, 필요한 열만 넘겨받음)
+  const COLS = { no: ['Irre. No.'], date: ['Occurrence Date (Irre.)', 'Occurrence Date'], reg: ['Registration Date(Irre.)'], group: ['Irre. Group'], t1: ['Irre. Type 1'], t2: ['Irre. Type 2'], reason: ['Irre. Reason'],
+    mode: ['Mode'], biz: ['Biz. Unit'], area: ['Place of occurrence Area'], nation: ['Registrant Nation'], resp: ['Resp. Group'], occ: ['Occurence', 'Occurrence'], cau: ['Cause'],
+    loss: ['Actual Loss Amt(USD)'], title: ['Irre. Title'], detail: ['Irre. Detail'] };
+  const WORKER = `importScripts(${JSON.stringify(location.origin + '/lab/vendor/xlsx.full.min.js')});
+  const COLS=${JSON.stringify(COLS)};
+  onmessage=e=>{try{const{name,buf}=e.data;const wb=XLSX.read(buf,{type:'array',dense:true,cellDates:false,cellFormula:false,cellHTML:false,cellText:true});
+  const ws=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+  const norm=s=>String(s||'').replace(/\\s+/g,' ').trim().toLowerCase();let h=-1;
+  for(let i=0;i<Math.min(15,rows.length);i++){if(rows[i].some(v=>norm(v)==='irre. no.')){h=i;break}}
+  if(h<0)throw new Error('Irre. No. 열을 찾지 못했습니다');
+  const hd=rows[h].map(norm);const ix={};const miss=[];
+  for(const k in COLS){ix[k]=-1;for(const c of COLS[k]){const j=hd.indexOf(norm(c));if(j>=0){ix[k]=j;break}}if(ix[k]<0)miss.push(COLS[k][0])}
+  const out=[];for(let i=h+1;i<rows.length;i++){const r=rows[i];if(!r||!r[ix.no])continue;const o={};for(const k in ix)o[k]=ix[k]<0?'':String(r[ix[k]]??'');o.detail=o.detail.slice(0,400);out.push(o)}
+  postMessage({name,rows:out,miss})}catch(err){postMessage({name:e.data.name,error:err.message})}}`;
+  let worker;
+  function readFile(file) {
+    worker = worker || new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })));
+    return new Promise((res, rej) => {
+      file.arrayBuffer().then(buf => {
+        const h = e => { if (e.data.name !== file.name) return; worker.removeEventListener('message', h); e.data.error ? rej(new Error(file.name + ': ' + e.data.error)) : res(e.data); };
+        worker.addEventListener('message', h);
+        worker.postMessage({ name: file.name, buf }, [buf]);
+      }, rej);
+    });
+  }
+
+  let ALL = [], S = { metric: 'n', axis: 'g', sel: null };
+  const msg = (t, c) => { $('#msg').textContent = t; $('#msg').className = 'msg ' + (c || ''); };
+  async function load(files) {
+    files = [...files].filter(f => /\.(xlsx|xlsm|xls|csv)$/i.test(f.name)); if (!files.length) return;
+    const byNo = new Map(); const warn = []; let n = 0;
+    try {
+      for (const f of files) {
+        msg(`${f.name} 읽는 중… (${++n}/${files.length})`);
+        const d = await readFile(f);
+        if (d.miss.length) warn.push(`${f.name}: 없는 열 ${d.miss.join(', ')}`);
+        for (const r of d.rows) byNo.set(r.no, r);
+      }
+    } catch (e) { msg(e.message, 'bad'); return; }
+    ALL = [...byNo.values()].map(r => {
+      const o = occCode(r.occ), c = cauCode(r.cau), l = parseFloat(String(r.loss).replace(/,/g, ''));
+      return { ...r, o, c, og: oGroup(o), cg: cGroup(c), usd: isFinite(l) ? l : 0, ym: (r.date || r.reg || '').slice(0, 7) };
+    });
+    msg(`${files.length}개 파일, ${fmt(ALL.length)}건을 읽었습니다.` + (warn.length ? ' ' + warn.join(' / ') : ''), warn.length ? 'bad' : 'ok');
+    initFilters(); $('#app').classList.remove('hide'); render();
+  }
+  const drop = $('#drop');
+  $('#file').addEventListener('change', e => load(e.target.files));
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => load(e.dataTransfer.files));
+
+  // ---------- 필터
+  const SEL = { fMode: 'mode', fBiz: 'biz', fArea: 'area', fNation: 'nation', fResp: 'resp' };
+  function initFilters() {
+    for (const [id, k] of Object.entries(SEL)) {
+      const c = {}; ALL.forEach(r => { const v = r[k] || '(빈칸)'; c[v] = (c[v] || 0) + 1; });
+      const opts = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 60);
+      $('#' + id).innerHTML = '<option value="">전체</option>' + opts.map(([v, n]) => `<option value="${esc(v)}">${esc(v)} (${fmt(n)})</option>`).join('');
+    }
+    const g = {}; ALL.forEach(r => { g[r.group || '(빈칸)'] = (g[r.group || '(빈칸)'] || 0) + 1; });
+    // 정시성(On-Time)은 이번 체계 분류 대상이 아니라 기본으로 뺀다
+    $('#fGroup').innerHTML = Object.entries(g).sort((a, b) => b[1] - a[1]).map(([v, n]) => `<label style="display:flex;gap:4px;align-items:center;color:var(--ink)"><input type="checkbox" value="${esc(v)}" ${/on-?time/i.test(v) ? '' : 'checked'}>${esc(v)} <span class="muted">${fmt(n)}</span></label>`).join('');
+    const ms = ALL.map(r => r.ym).filter(Boolean).sort();
+    $('#fFrom').value = ms[0] || ''; $('#fTo').value = ms[ms.length - 1] || '';
+    S.sel = null;
+  }
+  function rows() {
+    const gs = new Set([...$('#fGroup').querySelectorAll('input:checked')].map(i => i.value));
+    const f = $('#fFrom').value, t = $('#fTo').value;
+    const sv = Object.fromEntries(Object.entries(SEL).map(([id, k]) => [k, $('#' + id).value]));
+    return ALL.filter(r => gs.has(r.group || '(빈칸)') && (!f || !r.ym || r.ym >= f) && (!t || !r.ym || r.ym <= t)
+      && Object.entries(sv).every(([k, v]) => !v || (r[k] || '(빈칸)') === v));
+  }
+  $('#filters').addEventListener('change', () => { S.sel = null; render(); });
+  for (const id of ['fMetric', 'fAxis']) $('#' + id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('#' + id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    S[id === 'fMetric' ? 'metric' : 'axis'] = b.dataset.v; S.sel = null; render();
+  });
+  $('#reset').addEventListener('click', () => { initFilters(); render(); });
+
+  // ---------- 집계·그리기
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const val = rs => S.metric === 'n' ? rs.length : rs.reduce((a, r) => a + r.usd, 0);
+  const show = v => S.metric === 'n' ? fmt(v) : (v ? usd(v) : '0');
+  const oLabel = c => OBY[c] ? `${c} ${short(OBY[c].name)}` : (c.startsWith('?') ? BAD : c);
+  const cLabel = c => CBY[c] ? `${c} ${short(CBY[c].name)}` : (c.startsWith('?') ? BAD : c);
+  let R = [], cols = [], rowsDef = [], cellMap = new Map();
+
+  function render() {
+    R = rows();
+    tiles(); heat(); causeBars(); months(); list(); unmapped();
+  }
+  function tiles() {
+    const n = R.length, filled = R.filter(r => r.o !== NA && r.c !== NA).length, loss = R.reduce((a, r) => a + r.usd, 0);
+    const unk = R.filter(r => r.cg === '원인 미상').length, bad = R.filter(r => r.o.startsWith('?') || r.c.startsWith('?')).length;
+    const top = (k, lab) => { const c = {}; R.forEach(r => { if (r[k] !== NA && !r[k].startsWith('?')) c[r[k]] = (c[r[k]] || 0) + 1; }); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return t ? [lab(t[0]), t[1]] : ['-', 0]; };
+    const [to, tn] = top('o', oLabel), [tc, tcn] = top('c', cLabel);
+    const T = [['분석 건수', fmt(n), `전체 ${fmt(ALL.length)}건 중 필터 적용`], ['현상·원인 입력', n ? (filled / n * 100).toFixed(1) + '%' : '-', `${fmt(filled)}건 입력 · ${fmt(n - filled)}건 빈칸`],
+      ['실제 손실액(USD)', usd(loss), 'Actual Loss Amt(USD) 합계'], ['원인 미상(U) 비율', filled ? (unk / filled * 100).toFixed(1) + '%' : '-', `${fmt(unk)}건`],
+      ['가장 많은 현상', esc(to), `${fmt(tn)}건`], ['가장 많은 원인', esc(tc), `${fmt(tcn)}건`]];
+    if (bad) T.push(['코드로 읽지 못함', fmt(bad), '아래 목록 확인']);
+    $('#tiles').innerHTML = T.map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v" style="${String(v).length > 10 ? 'font-size:16px' : ''}">${v}</div><div class="s">${s}</div></div>`).join('');
+  }
+  function heat() {
+    const g = S.axis === 'g';
+    const ck = r => g ? r.cg : (r.c.startsWith('?') ? BAD : r.c);
+    const present = new Set(R.map(ck));
+    cols = g ? [...CG, '미기재', BAD, NA].filter(c => CG.includes(c) || present.has(c)) : [...CAU.map(c => c.code), '미기재', BAD, NA].filter(c => CBY[c] || present.has(c));
+    const ok = r => r.o.startsWith('?') ? BAD : r.o;
+    const presentO = new Set(R.map(ok));
+    rowsDef = [];
+    for (const grp of OG) { rowsDef.push({ grp }); OCC.filter(o => o.group === grp).forEach(o => rowsDef.push({ code: o.code })); }
+    const extra = ['미분류', BAD, NA].filter(c => presentO.has(c)); if (extra.length) { rowsDef.push({ grp: '그 밖' }); extra.forEach(c => rowsDef.push({ code: c })); }
+    cellMap = new Map();
+    for (const r of R) { const k = ok(r) + '|' + ck(r); (cellMap.get(k) || cellMap.set(k, []).get(k)).push(r); }
+    let max = 0; const cv = new Map();
+    for (const [k, rs] of cellMap) { const v = val(rs); cv.set(k, v); if (v > max) max = v; }
+    const step = v => { if (!v || !max) return -1; const t = Math.sqrt(v / max); return Math.min(RAMP.length - 1, Math.floor(t * RAMP.length)); };
+    const head = c => g ? esc(c) : (CBY[c] ? `${c}<br><span style="font-weight:400">${esc(short(CBY[c].name))}</span>` : esc(c));
+    const ctitle = c => g ? c : cLabel(c);
+    let h = `<thead><tr><th class="rh">현상 ↓ · 원인${g ? ' 대분류' : ' 항목'} →</th>${cols.map(c => `<th title="${esc(ctitle(c))}">${head(c)}</th>`).join('')}<th class="t">합계</th></tr></thead><tbody>`;
+    const colTot = cols.map(() => 0); let all = 0;
+    for (const d of rowsDef) {
+      if (d.grp) { h += `<tr class="grp"><th class="rh" colspan="${cols.length + 2}">${esc(d.grp)}</th></tr>`; continue; }
+      let rt = []; h += `<tr><th class="rh" title="${esc(OBY[d.code] ? d.code + ' ' + OBY[d.code].name : d.code)}">${esc(oLabel(d.code))}</th>`;
+      cols.forEach((c, i) => {
+        const k = d.code + '|' + c, v = cv.get(k) || 0, s = step(v);
+        if (cellMap.get(k)) rt.push(...cellMap.get(k));
+        colTot[i] += v;
+        h += s < 0 ? `<td class="c z">·</td>` : `<td class="c${s >= 6 ? ' dk' : ''}${S.sel && S.sel.k === k ? ' sel' : ''}" data-k="${esc(k)}" style="background:var(${RAMP[s]})">${show(v)}</td>`;
+      });
+      const tv = val(rt); all += tv;
+      h += `<td class="t c${tv ? '' : ' z'}" data-k="${esc(d.code)}|*">${tv ? show(tv) : '·'}</td></tr>`;
+    }
+    h += `</tbody><tfoot><tr><th class="rh">합계</th>${colTot.map((v, i) => `<td class="t c${v ? '' : ' z'}" data-k="*|${esc(cols[i])}">${v ? show(v) : '·'}</td>`).join('')}<td class="t">${show(all)}</td></tr></tfoot>`;
+    $('#hm').innerHTML = h;
+    $('#hmTitle').textContent = `현상 × 원인${g ? ' 대분류' : ' 항목'} (${S.metric === 'n' ? '건수' : '실제 손실액 USD'})`;
+    $('#hmLegend').innerHTML = `<span>적음</span><span class="ramp">${RAMP.map(v => `<i style="background:var(${v})"></i>`).join('')}</span><span>많음 (최대 ${show(max)})</span><span>· 칸 색은 값의 제곱근 비례</span>`;
+  }
+  $('#hm').addEventListener('click', e => {
+    const td = e.target.closest('td.c[data-k]'); if (!td || td.classList.contains('z')) return;
+    const [o, c] = td.dataset.k.split('|'); pick(td.dataset.k, r => (o === '*' || (r.o.startsWith('?') ? BAD : r.o) === o) && (c === '*' || (S.axis === 'g' ? r.cg : (r.c.startsWith('?') ? BAD : r.c)) === c),
+      `${o === '*' ? '전체 현상' : oLabel(o)} × ${c === '*' ? '전체 원인' : (S.axis === 'g' ? c : cLabel(c))}`);
+  });
+  function pick(k, fn, label) { S.sel = { k, fn, label }; heat(); causeBars(); list(); $('#lTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  $('#lclear').addEventListener('click', () => { S.sel = null; heat(); causeBars(); list(); });
+
+  function causeBars() {
+    const g = S.axis === 'g', c = {};
+    R.forEach(r => { const k = g ? r.cg : (r.c.startsWith('?') ? BAD : r.c); c[k] = (c[k] || []); c[k].push(r); });
+    const items = Object.entries(c).map(([k, rs]) => [k, val(rs), rs.length]).sort((a, b) => b[1] - a[1]);
+    const tot = items.reduce((a, x) => a + x[1], 0), max = items.length ? items[0][1] : 0;
+    $('#cbTitle').textContent = `원인 ${g ? '대분류' : '항목'}별 ${S.metric === 'n' ? '건수' : '손실액'} (많은 순)`;
+    $('#cbars').innerHTML = items.map(([k, v, n]) => `<div class="bar${S.sel && S.sel.k === 'cb|' + k ? ' sel' : ''}" data-k="${esc(k)}" data-tip="${esc((g ? k : cLabel(k)) + ' · ' + fmt(n) + '건' + (S.metric === 'usd' ? ' · ' + usd(v) : ''))}">
+      <span class="lbl" title="${esc(g ? k : cLabel(k))}">${esc(g ? k : cLabel(k))}</span><span class="trk"><span class="fill" style="display:block;width:${max ? Math.max(0.5, v / max * 100) : 0}%"></span></span>
+      <span class="num">${show(v)} <span class="muted">${tot ? (v / tot * 100).toFixed(1) : 0}%</span></span></div>`).join('');
+  }
+  $('#cbars').addEventListener('click', e => {
+    const b = e.target.closest('.bar'); if (!b) return; const k = b.dataset.k, g = S.axis === 'g';
+    pick('cb|' + k, r => (g ? r.cg : (r.c.startsWith('?') ? BAD : r.c)) === k, `원인 ${g ? k : cLabel(k)}`);
+  });
+
+  function months() {
+    const groups = [...OG, '그 밖'];
+    const gi = r => { const i = OG.indexOf(r.og); return i < 0 ? OG.length : i; };
+    const r0 = ALL.map(r => (r.reg || '').slice(0, 7)).filter(Boolean).sort()[0] || '';
+    const mk = r => !r.ym ? '날짜 없음' : (r0 && r.ym < r0 ? '이전' : r.ym);
+    const m = {}; R.forEach(r => { const k = mk(r); (m[k] = m[k] || groups.map(() => [])); m[k][gi(r)].push(r); });
+    const keys = Object.keys(m).sort((a, b) => (a === '이전' ? '' : a) < (b === '이전' ? '' : b) ? -1 : 1);
+    const W = 620, H = 260, P = { l: 52, r: 8, t: 10, b: 34 }, iw = W - P.l - P.r, ih = H - P.t - P.b;
+    const tots = keys.map(k => m[k].reduce((a, rs) => a + val(rs), 0)), max = Math.max(1, ...tots);
+    const nice = x => { const p = Math.pow(10, Math.floor(Math.log10(x))); const f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+    const top = nice(max), bw = Math.max(6, Math.min(40, iw / Math.max(1, keys.length) - 6));
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="월별 현상 대분류 막대">`;
+    for (let i = 0; i <= 4; i++) { const y = P.t + ih - ih * i / 4; s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${P.l - 6}" y="${y + 4}" font-size="11" text-anchor="end" fill="var(--muted)">${S.metric === 'n' ? fmt(top * i / 4) : '$' + fmt(top * i / 4 / 1000) + 'k'}</text>`; }
+    keys.forEach((k, i) => {
+      const cx = P.l + iw * (i + 0.5) / keys.length; let y = P.t + ih;
+      m[k].forEach((rs, j) => {
+        const v = val(rs); if (!v) return; const hgt = ih * v / top; const gap = 2;
+        const col = j < OG.length ? GCOL[j] : 'var(--cx)';
+        s += `<rect x="${cx - bw / 2}" y="${y - hgt + gap / 2}" width="${bw}" height="${Math.max(0.5, hgt - gap)}" rx="${j === m[k].findLastIndex(x => val(x)) ? 3 : 0}" fill="${col}" data-tip="${esc(k + ' · ' + groups[j] + ' · ' + show(v) + (S.metric === 'n' ? '건' : ''))}" data-m="${esc(k)}" data-g="${j}"/>`;
+        y -= hgt;
+      });
+      if (keys.length <= 14 || i % Math.ceil(keys.length / 12) === 0) s += `<text x="${cx}" y="${H - 14}" font-size="11" text-anchor="middle" fill="var(--muted)">${esc(k.length === 7 ? k.slice(2).replace('-', '.') : k)}</text>`;
+    });
+    s += `<line x1="${P.l}" x2="${W - P.r}" y1="${P.t + ih}" y2="${P.t + ih}" stroke="var(--muted)"/></svg>`;
+    $('#month').innerHTML = s;
+    $('#mTitle').textContent = `월별 현상 대분류 (${S.metric === 'n' ? '건수' : '손실액 USD'}, 발생일 기준)`;
+    $('#mLegend').innerHTML = groups.map((gname, j) => `<span><i style="background:${j < OG.length ? GCOL[j] : 'var(--cx)'}"></i>${esc(gname)}</span>`).join('') + '<span>· 그 밖 = 미분류·미입력·읽지 못함 · 이전 = 등록 시작 달보다 앞서 발생한 건</span>';
+  }
+  $('#month').addEventListener('click', e => {
+    const t = e.target.closest('rect[data-m]'); if (!t) return; const mm = t.dataset.m, j = +t.dataset.g;
+    const r0 = ALL.map(r => (r.reg || '').slice(0, 7)).filter(Boolean).sort()[0] || '';
+    pick('m|' + mm + '|' + j, r => (!r.ym ? '날짜 없음' : (r0 && r.ym < r0 ? '이전' : r.ym)) === mm && (OG.indexOf(r.og) < 0 ? OG.length : OG.indexOf(r.og)) === j, `${mm} · ${[...OG, '그 밖'][j]}`);
+  });
+
+  function selRows() { return S.sel ? R.filter(S.sel.fn) : []; }
+  function list() {
+    const rs = selRows();
+    if (!S.sel) { $('#lTitle').textContent = '선택한 건'; $('#list').innerHTML = ''; $('#lNote').textContent = '표의 칸이나 막대를 누르면 해당 건이 나옵니다.'; return; }
+    const sorted = rs.slice().sort((a, b) => b.usd - a.usd || (b.date > a.date ? 1 : -1)), shown = sorted.slice(0, 500);
+    const tpl = localStorage.getItem('qmsDash.link') || '';
+    $('#lTitle').textContent = `${S.sel.label}: ${fmt(rs.length)}건 · ${usd(rs.reduce((a, r) => a + r.usd, 0))}`;
+    $('#list').innerHTML = `<thead><tr><th>Irre. No.</th><th>발생일</th><th>Group</th><th>Mode</th><th>구간</th><th>현상</th><th>원인</th><th>손실 USD</th><th>Title / Detail</th></tr></thead><tbody>` +
+      shown.map(r => `<tr><td class="no">${tpl ? `<a href="${esc(tpl.replace('{no}', encodeURIComponent(r.no)))}" target="_blank" rel="noopener">${esc(r.no)}</a>` : esc(r.no)}</td><td class="no">${esc(r.date)}</td><td>${esc(r.group)}</td><td>${esc(r.mode)}</td><td>${esc(r.area)}</td>
+      <td>${esc(oLabel(r.o))}</td><td>${esc(cLabel(r.c))}</td><td class="n">${r.usd ? usd(r.usd) : ''}</td><td><b>${esc(r.title)}</b><br><span class="muted">${esc(r.detail.slice(0, 220))}</span></td></tr>`).join('') + '</tbody>';
+    $('#lNote').textContent = rs.length > 500 ? `손실액 큰 순으로 500건만 보입니다. 전체는 목록 CSV로 내려받으세요.` : '손실액 큰 순';
+  }
+
+  function unmapped() {
+    const c = {}; R.forEach(r => { if (r.o.startsWith('?')) c['Occurence|' + r.o.slice(1)] = (c['Occurence|' + r.o.slice(1)] || 0) + 1; if (r.c.startsWith('?')) c['Cause|' + r.c.slice(1)] = (c['Cause|' + r.c.slice(1)] || 0) + 1; });
+    const e = Object.entries(c).sort((a, b) => b[1] - a[1]);
+    $('#unmSum').textContent = `코드로 읽지 못한 값 (${e.length}종, ${fmt(e.reduce((a, x) => a + x[1], 0))}칸)`;
+    $('#unm').innerHTML = e.length ? '<tr><th>열</th><th>값</th><th>건수</th></tr>' + e.slice(0, 200).map(([k, n]) => { const [col, v] = k.split('|'); return `<tr><td>${col}</td><td>${esc(v)}</td><td>${fmt(n)}</td></tr>`; }).join('') : '<tr><td>없음</td></tr>';
+  }
+
+  // ---------- 툴팁
+  const tip = $('#tip');
+  document.addEventListener('mousemove', e => {
+    const t = e.target.closest('[data-tip], td.c[data-k]');
+    if (!t) { tip.style.display = 'none'; return; }
+    let text = t.dataset.tip;
+    if (!text) { const k = t.dataset.k; const [o, c] = k.split('|'); const rs = o === '*' || c === '*' ? null : cellMap.get(k);
+      text = `${o === '*' ? '전체 현상' : oLabel(o)}\n× ${c === '*' ? '전체 원인' : (S.axis === 'g' ? c : cLabel(c))}` + (rs ? `\n${fmt(rs.length)}건 · ${usd(rs.reduce((a, r) => a + r.usd, 0))}` : `\n${t.textContent}`); }
+    tip.textContent = text; tip.style.whiteSpace = 'pre-line'; tip.style.display = 'block';
+    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+
+  // ---------- CSV
+  function dl(name, lines) {
+    const csv = '﻿' + lines.map(r => r.map(v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }
+  $('#csv').addEventListener('click', () => {
+    const g = S.axis === 'g'; const out = [['현상', ...cols.map(c => g ? c : cLabel(c)), '합계']];
+    for (const d of rowsDef) { if (d.grp) continue; const vs = cols.map(c => val(cellMap.get(d.code + '|' + c) || [])); out.push([oLabel(d.code), ...vs, vs.reduce((a, b) => a + b, 0)]); }
+    dl(`QMS_현상x원인_${g ? '대분류' : '항목'}_${S.metric === 'n' ? '건수' : 'USD'}.csv`, out);
+  });
+  $('#lcsv').addEventListener('click', () => {
+    const rs = selRows(); if (!rs.length) return;
+    dl('QMS_선택목록.csv', [['Irre. No.', '발생일', 'Group', 'Type 1', 'Type 2', 'Reason', 'Mode', 'Biz. Unit', '구간', '등록 국가', 'Resp. Group', '현상', '원인', '손실 USD', 'Title'],
+      ...rs.map(r => [r.no, r.date, r.group, r.t1, r.t2, r.reason, r.mode, r.biz, r.area, r.nation, r.resp, oLabel(r.o), cLabel(r.c), r.usd, r.title])]);
+  });
+
+  const lt = $('#linkTpl'); lt.value = localStorage.getItem('qmsDash.link') || '';
+  lt.addEventListener('change', () => { const v = lt.value.trim(); if (v && !/^https?:\/\//i.test(v)) { lt.value = ''; return; } localStorage.setItem('qmsDash.link', v); list(); });
+})();
+</script>
+</body>
+</html>
