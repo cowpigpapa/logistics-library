@@ -98,6 +98,13 @@ details summary{cursor:pointer;font-weight:700}
     <span class="msg" id="msg"></span>
   </label>
 
+  <form class="card" id="sample" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center">
+    <span style="flex:1 1 320px"><b>샘플 데이터</b> <span class="muted">2026년 원본 3개(기간별)에 v14 기준 현상·원인을 넣은 파일입니다. 고객사·직원 정보가 있어 암호화해 두었습니다(QMS 신규 유형 페이지와 같은 암호).</span></span>
+    <input type="password" id="sPw" autocomplete="off" placeholder="파일 암호" aria-label="샘플 파일 암호" style="min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:6px;flex:0 1 180px">
+    <button type="submit" data-act="view">샘플로 보기</button>
+    <button type="submit" data-act="save">샘플 파일 내려받기</button>
+  </form>
+
   <section id="app" class="hide" style="display:grid;gap:14px">
     <div class="card filters" id="filters">
       <label>기간(발생일) 시작<input type="month" id="fFrom"></label>
@@ -249,6 +256,39 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
   ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => load(e.dataTransfer.files));
+
+  // 샘플: 암호화 파일(QMS1 + salt 16 + iv 12 + AES-GCM)을 브라우저 안에서 풀어 바로 보거나 내려받는다.
+  const SAMPLES = [1, 2, 3].map(i => ({ file: `/lab/files/qms-sample-${i}.bin`, name: ['QMS_Irregularity_20260101_20260430_현상원인입력.xlsx', 'QMS_Irregularity_20260501_20260831_현상원인입력.xlsx', 'QMS_Irregularity_20260901_20261231_현상원인입력.xlsx'][i - 1] }));
+  async function unlock(s, pw) {
+    const res = await fetch(s.file, { cache: 'no-store' });
+    if (!res.ok) throw new Error('샘플 파일을 받지 못했습니다 (HTTP ' + res.status + ')');
+    const b = new Uint8Array(await res.arrayBuffer());
+    if (new TextDecoder().decode(b.slice(0, 4)) !== 'QMS1') throw new Error('샘플 파일 형식이 맞지 않습니다');
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b.slice(4, 20), iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    try { return new File([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(20, 32) }, key, b.slice(32))], s.name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }); }
+    catch (_) { throw new Error('암호가 맞지 않습니다'); }
+  }
+  $('#sample').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = $('#sPw').value.trim(); if (!pw) return $('#sPw').focus();
+    const act = e.submitter && e.submitter.dataset.act, btns = [...$('#sample').querySelectorAll('button')];
+    btns.forEach(b => b.disabled = true);
+    try {
+      const files = [];
+      for (const s of SAMPLES) { msg(`샘플 파일을 받아 푸는 중… (${files.length + 1}/${SAMPLES.length})`); files.push(await unlock(s, pw)); }
+      if (act === 'save') {
+        for (const f of files) {
+          const url = URL.createObjectURL(f), a = document.createElement('a');
+          a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          await new Promise(r => setTimeout(r, 400));
+        }
+        msg('샘플 파일 3개를 내려받았습니다. 위 칸에 올리면 분석합니다.', 'ok');
+      } else await load(files);
+    } catch (err) { msg(err.message, 'bad'); }
+    finally { btns.forEach(b => b.disabled = false); }
+  });
 
   // ---------- 필터
   const SEL = { fMode: 'mode', fBiz: 'biz', fArea: 'area', fNation: 'nation', fResp: 'resp' };
