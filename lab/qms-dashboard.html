@@ -49,7 +49,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .filters select,.filters input[type=month]{min-height:36px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);max-width:220px}
 .seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg button+button{margin-left:-1px}
 .groups{display:flex;gap:10px;align-items:center;min-height:34px;color:var(--ink);font-size:13px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
 .tile{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,24,40,.04);min-width:0}
 .tile:first-child{border-top:3px solid var(--blue)}
 .tile .k{font-size:13px;color:var(--muted)}
@@ -105,6 +105,13 @@ svg text{font-family:var(--f)}
 .list td.cd{min-width:120px;max-width:170px}
 .list td:last-child{min-width:280px}
 .list a{color:var(--blue)}
+.list td.no.irre{cursor:pointer;color:var(--blue);user-select:none}
+.list td.no.irre:hover{text-decoration:underline}
+.list td.no.irre.hl{background:#fff176}
+.trv tbody tr{cursor:pointer}
+.trv tbody tr:hover td{background:#f3f6f9}
+.trv tbody tr.sel td{background:#e8f0fc}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;background:#fff3cd;color:#7a5600;font-size:12px;font-weight:700}
 .row-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}
 .row-head h2{margin:0}
 .note{font-size:13px;color:var(--muted)}
@@ -135,7 +142,7 @@ details summary{cursor:pointer;font-weight:700}
     </label>
     <form class="card sample" id="sample">
       <b>샘플 데이터로 먼저 보기</b>
-      <span class="muted">2026년 원본 3개(정시성 제외 8,951건)에 v14 기준 현상·원인을 넣은 파일입니다. 고객사·직원 정보가 있어 암호화해 두었습니다. 암호는 QMS 신규 유형 페이지와 같습니다.</span>
+      <span class="muted">2026년 원본 3개(정시성 제외 8,951건)에 v15 기준 현상·원인과 반복 소액 열(Repeat Group·Repeat Count·Trivial Y/N)을 넣은 파일입니다. 고객사·직원 정보가 있어 암호화해 두었습니다. 암호는 QMS 신규 유형 페이지와 같습니다.</span>
       <input type="password" id="sPw" autocomplete="off" placeholder="파일 암호" aria-label="샘플 파일 암호">
       <div class="btns"><button type="submit" class="pri" data-act="view">샘플로 보기</button><button type="submit" data-act="save">샘플 파일 내려받기</button></div>
     </form>
@@ -143,7 +150,8 @@ details summary{cursor:pointer;font-weight:700}
 
   <section id="app" class="hide" style="display:grid;gap:14px">
     <div class="card filters" id="filters">
-      <label>기간(발생일) 시작<input type="month" id="fFrom"></label>
+      <label>기간 기준<select id="fBasis"><option value="date">발생일</option><option value="reg">등록일</option></select></label>
+      <label>시작<input type="month" id="fFrom"></label>
       <label>끝<input type="month" id="fTo"></label>
       <label>Irre. Group<span class="groups" id="fGroup"></span></label>
       <label>Mode<select id="fMode"></select></label>
@@ -151,6 +159,7 @@ details summary{cursor:pointer;font-weight:700}
       <label>발생 구간<select id="fArea"></select></label>
       <label>등록 국가<select id="fNation"></select></label>
       <label>귀책(Resp. Group)<select id="fResp"></select></label>
+      <label>반복 소액(Trivial)<select id="fTrv"><option value="">전체</option><option value="Y">Trivial만</option><option value="N">Trivial 제외</option><option value="R">반복 묶음 전체</option></select></label>
       <label>값<span class="seg" id="fMetric"><button data-v="n" class="on">건수</button><button data-v="usd">손실액(USD)</button></span></label>
       <button id="reset">필터 초기화</button>
     </div>
@@ -185,6 +194,15 @@ details summary{cursor:pointer;font-weight:700}
 
     <div class="card">
       <div class="row-head">
+        <h2 id="tTitle">반복 소액(Trivial) 묶음</h2>
+        <span class="note">줄을 누르면 아래 목록에 그 묶음의 건이 나옵니다</span>
+      </div>
+      <p class="note" style="margin:0 0 10px">같은 등록자(Registrant ID)·같은 Irre. Reason·같은 등록 국가에서 제목·내용이 거의 같은 건이 3건 이상이면 반복 묶음, 그중 실제 손실 USD 500 이하가 Trivial입니다. 묶음 번호는 QMS 부적합 유형 엑셀 v15와 같습니다.</p>
+      <div class="list" style="max-height:440px"><table id="trv" class="trv"></table></div>
+    </div>
+
+    <div class="card">
+      <div class="row-head">
         <h2 id="lTitle">선택한 건</h2>
         <span class="note"><button id="lcsv">목록 CSV 내려받기</button> <button id="lclear">선택 해제</button></span>
       </div>
@@ -202,8 +220,8 @@ details summary{cursor:pointer;font-weight:700}
 
     <div class="card">
       <details>
-        <summary>설정: Irre. No. 링크</summary>
-        <p class="note" style="margin:6px 0">QMS 상세 화면 주소를 넣으면 목록의 Irre. No.가 링크가 됩니다. 번호 자리에 {no}를 쓰세요. 이 브라우저에만 저장됩니다.</p>
+        <summary>설정: Irre. No. 더블클릭 주소</summary>
+        <p class="note" style="margin:6px 0">목록의 Irre. No.를 더블클릭하면 이 주소로 QMS 상세 화면이 새 탭에 열리고 번호가 노란색으로 표시됩니다. 번호 자리에 {no}를 쓰세요. 처음 더블클릭할 때 물어보며, 이 브라우저에만 저장됩니다(회사 주소는 사이트 코드에 넣지 않음).</p>
         <input id="linkTpl" style="width:100%;min-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:6px" placeholder="https://…/main.do?…&irreNo={no}">
       </details>
     </div>
@@ -211,7 +229,7 @@ details summary{cursor:pointer;font-weight:700}
 </main>
 <div class="tip" id="tip"></div>
 <script>
-const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code":"O1","name":"장기체화","group":"운영이슈"},{"code":"O2","name":"운송지연","group":"운영이슈"},{"code":"O3","name":"세관·행정·법률·규제 위반","group":"운영이슈"},{"code":"O4","name":"재고차이(창고·보관)","group":"운영이슈"},{"code":"O5","name":"오출고·오배송","group":"운영이슈"},{"code":"O6","name":"유휴비용(미사용 비용 지불)","group":"운영이슈"},{"code":"O7","name":"정산이슈(과청구·오청구·미청구)","group":"운영이슈"},{"code":"O8","name":"엠바고(선적거부)","group":"운영이슈"},{"code":"O9","name":"계약·서비스 기준 미준수","group":"운영이슈"},{"code":"O10","name":"서류 관리 이슈 (OBL 미회수, 분실 등)","group":"운영이슈"},{"code":"C1","name":"포장파손(포장손상,오염,개봉,수침)","group":"고객화물"},{"code":"C2","name":"제품파손(외관손상,오염,고장,변질,수침)","group":"고객화물"},{"code":"C3","name":"제품분실·도난·강도","group":"고객화물"},{"code":"C4","name":"온도이탈","group":"고객화물"},{"code":"C5","name":"봉인훼손,변경","group":"고객화물"},{"code":"F1","name":"시설 파손","group":"시설·장비"},{"code":"F2","name":"작업장비 파손·분실","group":"시설·장비"},{"code":"T1","name":"컨테이너 파손·분실","group":"운송장비"},{"code":"T2","name":"트레일러·샤시 파손·분실","group":"운송장비"},{"code":"T3","name":"차량 파손","group":"운송장비"},{"code":"H1","name":"인명사고","group":"인명사고"}],"cau":[{"code":"P1","name":"화물 취급 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P2","name":"작업 장비 조작 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P3","name":"피킹·검수·라벨 실수","group":"휴먼에러(당사·위탁운영)"},{"code":"P4","name":"정보·서류 오류","group":"휴먼에러(당사·위탁운영)"},{"code":"P5","name":"표준절차·지시 미준수","group":"휴먼에러(당사·위탁운영)"},{"code":"P6","name":"계약·운영 조건 불일치","group":"휴먼에러(당사·위탁운영)"},{"code":"P7","name":"계약·사전 검토 미흡","group":"휴먼에러(당사·위탁운영)"},{"code":"L1","name":"포장 불량","group":"포장·적재·화물"},{"code":"L2","name":"적재·고박 불량","group":"포장·적재·화물"},{"code":"L3","name":"화물 고유 결함(보냉제·패시브박스 결함)","group":"포장·적재·화물"},{"code":"E1","name":"운송장비 고장","group":"설비·시스템 결함"},{"code":"E2","name":"시설·작업환경 결함","group":"설비·시스템 결함"},{"code":"E3","name":"IT 시스템 오류","group":"설비·시스템 결함"},{"code":"N1","name":"결로·습기","group":"환경 요인"},{"code":"N2","name":"강우 노출","group":"환경 요인"},{"code":"N3","name":"외기 온도·해충·이물·타 화물 영향","group":"환경 요인"},{"code":"R1","name":"창고 부족","group":"운영 여건"},{"code":"R2","name":"선복부족","group":"운영 여건"},{"code":"R3","name":"항만·터미널·운송 혼잡(물량 증가, 장비 부족)","group":"운영 여건"},{"code":"R4","name":"일정 변경(기항 생략·Roll-over·환적 차질)","group":"운영 여건"},{"code":"R5","name":"인력 부족(연휴·휴무·미충원)","group":"운영 여건"},{"code":"X1","name":"세관·검역 검사","group":"외부 영향"},{"code":"X2","name":"화주·수하인 사정","group":"외부 영향"},{"code":"X3","name":"운송사·터미널 작업 실수","group":"외부 영향"},{"code":"S1","name":"도난","group":"보안"},{"code":"S2","name":"강도·하이재킹","group":"보안"},{"code":"S3","name":"사기·위조·해킹·고의 훼손","group":"보안"},{"code":"A1","name":"도로 교통사고","group":"사고"},{"code":"A2","name":"선박·항공기·철도 사고","group":"사고"},{"code":"A3","name":"항만·터미널 사고","group":"사고"},{"code":"A4","name":"창고 시설물 사고(랙붕괴·적치물 전도)","group":"사고"},{"code":"D1","name":"자연재해(홍수·태풍·지진)","group":"불가항력"},{"code":"D2","name":"전쟁·파업·폭동·사회 불안","group":"불가항력"},{"code":"U1","name":"원인 미상","group":"원인 미상"},{"code":"U2","name":"컨테이너 구멍·노후","group":"원인 미상"},{"code":"U3","name":"기타(확인요망)","group":"원인 미상"}],"ogroups":["운영이슈","고객화물","시설·장비","운송장비","인명사고"],"cgroups":["휴먼에러(당사·위탁운영)","포장·적재·화물","설비·시스템 결함","환경 요인","운영 여건","외부 영향","보안","사고","불가항력","원인 미상"]};
+const TAX = /* 체계 v15 (2026-12-08, 현상·원인은 v14와 같음): 현상 21 × 원인 36 */{"occ":[{"code":"O1","name":"장기체화","group":"운영이슈"},{"code":"O2","name":"운송지연","group":"운영이슈"},{"code":"O3","name":"세관·행정·법률·규제 위반","group":"운영이슈"},{"code":"O4","name":"재고차이(창고·보관)","group":"운영이슈"},{"code":"O5","name":"오출고·오배송","group":"운영이슈"},{"code":"O6","name":"유휴비용(미사용 비용 지불)","group":"운영이슈"},{"code":"O7","name":"정산이슈(과청구·오청구·미청구)","group":"운영이슈"},{"code":"O8","name":"엠바고(선적거부)","group":"운영이슈"},{"code":"O9","name":"계약·서비스 기준 미준수","group":"운영이슈"},{"code":"O10","name":"서류 관리 이슈 (OBL 미회수, 분실 등)","group":"운영이슈"},{"code":"C1","name":"포장파손(포장손상,오염,개봉,수침)","group":"고객화물"},{"code":"C2","name":"제품파손(외관손상,오염,고장,변질,수침)","group":"고객화물"},{"code":"C3","name":"제품분실·도난·강도","group":"고객화물"},{"code":"C4","name":"온도이탈","group":"고객화물"},{"code":"C5","name":"봉인훼손,변경","group":"고객화물"},{"code":"F1","name":"시설 파손","group":"시설·장비"},{"code":"F2","name":"작업장비 파손·분실","group":"시설·장비"},{"code":"T1","name":"컨테이너 파손·분실","group":"운송장비"},{"code":"T2","name":"트레일러·샤시 파손·분실","group":"운송장비"},{"code":"T3","name":"차량 파손","group":"운송장비"},{"code":"H1","name":"인명사고","group":"인명사고"}],"cau":[{"code":"P1","name":"화물 취급 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P2","name":"작업 장비 조작 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P3","name":"피킹·검수·라벨 실수","group":"휴먼에러(당사·위탁운영)"},{"code":"P4","name":"정보·서류 오류","group":"휴먼에러(당사·위탁운영)"},{"code":"P5","name":"표준절차·지시 미준수","group":"휴먼에러(당사·위탁운영)"},{"code":"P6","name":"계약·운영 조건 불일치","group":"휴먼에러(당사·위탁운영)"},{"code":"P7","name":"계약·사전 검토 미흡","group":"휴먼에러(당사·위탁운영)"},{"code":"L1","name":"포장 불량","group":"포장·적재·화물"},{"code":"L2","name":"적재·고박 불량","group":"포장·적재·화물"},{"code":"L3","name":"화물 고유 결함(보냉제·패시브박스 결함)","group":"포장·적재·화물"},{"code":"E1","name":"운송장비 고장","group":"설비·시스템 결함"},{"code":"E2","name":"시설·작업환경 결함","group":"설비·시스템 결함"},{"code":"E3","name":"IT 시스템 오류","group":"설비·시스템 결함"},{"code":"N1","name":"결로·습기","group":"환경 요인"},{"code":"N2","name":"강우 노출","group":"환경 요인"},{"code":"N3","name":"외기 온도·해충·이물·타 화물 영향","group":"환경 요인"},{"code":"R1","name":"창고 부족","group":"운영 여건"},{"code":"R2","name":"선복부족","group":"운영 여건"},{"code":"R3","name":"항만·터미널·운송 혼잡(물량 증가, 장비 부족)","group":"운영 여건"},{"code":"R4","name":"일정 변경(기항 생략·Roll-over·환적 차질)","group":"운영 여건"},{"code":"R5","name":"인력 부족(연휴·휴무·미충원)","group":"운영 여건"},{"code":"X1","name":"세관·검역 검사","group":"외부 영향"},{"code":"X2","name":"화주·수하인 사정","group":"외부 영향"},{"code":"X3","name":"운송사·터미널 작업 실수","group":"외부 영향"},{"code":"S1","name":"도난","group":"보안"},{"code":"S2","name":"강도·하이재킹","group":"보안"},{"code":"S3","name":"사기·위조·해킹·고의 훼손","group":"보안"},{"code":"A1","name":"도로 교통사고","group":"사고"},{"code":"A2","name":"선박·항공기·철도 사고","group":"사고"},{"code":"A3","name":"항만·터미널 사고","group":"사고"},{"code":"A4","name":"창고 시설물 사고(랙붕괴·적치물 전도)","group":"사고"},{"code":"D1","name":"자연재해(홍수·태풍·지진)","group":"불가항력"},{"code":"D2","name":"전쟁·파업·폭동·사회 불안","group":"불가항력"},{"code":"U1","name":"원인 미상","group":"원인 미상"},{"code":"U2","name":"컨테이너 구멍·노후","group":"원인 미상"},{"code":"U3","name":"기타(확인요망)","group":"원인 미상"}],"ogroups":["운영이슈","고객화물","시설·장비","운송장비","인명사고"],"cgroups":["휴먼에러(당사·위탁운영)","포장·적재·화물","설비·시스템 결함","환경 요인","운영 여건","외부 영향","보안","사고","불가항력","원인 미상"]};
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -221,7 +239,7 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
   const RAMP = ['--s100', '--s150', '--s200', '--s250', '--s300', '--s400', '--s450', '--s500', '--s550', '--s600', '--s650', '--s700'];
   const NA = '미입력', BAD = '읽지 못함';
   const fmt = n => n.toLocaleString('ko-KR', { maximumFractionDigits: 0 });
-  const usd = n => '$' + fmt(n);
+  const usd = n => (n < 0 ? '-$' : '$') + fmt(Math.abs(n));
   const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
   const short = n => n.replace(/\s*\(.*\)\s*$/, '');
   const ONAME = new Map(), CNAME = new Map();
@@ -247,7 +265,7 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
   // ---------- 파일 읽기 (Web Worker에서 SheetJS로, 필요한 열만 넘겨받음)
   const COLS = { no: ['Irre. No.'], date: ['Occurrence Date (Irre.)', 'Occurrence Date'], reg: ['Registration Date(Irre.)'], group: ['Irre. Group'], t1: ['Irre. Type 1'], t2: ['Irre. Type 2'], reason: ['Irre. Reason'],
     mode: ['Mode'], biz: ['Biz. Unit'], area: ['Place of occurrence Area'], nation: ['Registrant Nation'], resp: ['Resp. Group'], occ: ['Occurence', 'Occurrence'], cau: ['Cause'],
-    loss: ['Actual Loss Amt(USD)'], title: ['Irre. Title'], detail: ['Irre. Detail'] };
+    loss: ['Actual Loss Amt(USD)'], title: ['Irre. Title'], detail: ['Irre. Detail'], regid: ['Registrant ID'], trvFile: ['Trivial Y/N'], trgFile: ['Repeat Group'] };   // trv·trg File은 있으면 대조용
   const WORKER = `importScripts(${JSON.stringify(location.origin + '/lab/vendor/xlsx.full.min.js')});
   const COLS=${JSON.stringify(COLS)};
   onmessage=e=>{try{const{name,buf}=e.data;const wb=XLSX.read(buf,{type:'array',dense:true,cellDates:false,cellFormula:false,cellHTML:false,cellText:true});
@@ -256,8 +274,8 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
   for(let i=0;i<Math.min(15,rows.length);i++){if(rows[i].some(v=>norm(v)==='irre. no.')){h=i;break}}
   if(h<0)throw new Error('Irre. No. 열을 찾지 못했습니다');
   const hd=rows[h].map(norm);const ix={};const miss=[];
-  for(const k in COLS){ix[k]=-1;for(const c of COLS[k]){const j=hd.indexOf(norm(c));if(j>=0){ix[k]=j;break}}if(ix[k]<0)miss.push(COLS[k][0])}
-  const out=[];for(let i=h+1;i<rows.length;i++){const r=rows[i];if(!r||!r[ix.no])continue;const o={};for(const k in ix)o[k]=ix[k]<0?'':String(r[ix[k]]??'');o.detail=o.detail.slice(0,400);out.push(o)}
+  for(const k in COLS){ix[k]=-1;for(const c of COLS[k]){const j=hd.indexOf(norm(c));if(j>=0){ix[k]=j;break}}if(ix[k]<0&&!/File$/.test(k))miss.push(COLS[k][0])}
+  const out=[];for(let i=h+1;i<rows.length;i++){const r=rows[i];if(!r||!r[ix.no])continue;const o={};for(const k in ix)o[k]=ix[k]<0?'':String(r[ix[k]]??'');o.detail=Array.from(o.detail).slice(0,600).join('');out.push(o)}
   postMessage({name,rows:out,miss})}catch(err){postMessage({name:e.data.name,error:err.message})}}`;
   let worker;
   function readFile(file) {
@@ -286,8 +304,10 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
     } catch (e) { msg(e.message, 'bad'); return; }
     ALL = [...byNo.values()].map(r => {
       const o = occCode(r.occ), c = cauCode(r.cau), l = parseFloat(String(r.loss).replace(/,/g, ''));
-      return { ...r, o, c, og: oGroup(o), cg: cGroup(c), usd: isFinite(l) ? l : 0, ym: (r.date || r.reg || '').slice(0, 7) };
+      return { ...r, o, c, og: oGroup(o), cg: cGroup(c), usd: isFinite(l) ? l : 0, ym: ymOf(r.date || r.reg) };
     });
+    msg('반복 묶음을 찾는 중…'); await new Promise(r => setTimeout(r, 30));
+    repeats(ALL);
     msg(warn.join(' / '), 'bad');
     const ms = ALL.map(r => r.ym).filter(Boolean).sort();
     $('#chip').innerHTML = `파일 <b>${files.length}</b>개 · <b>${fmt(ALL.length)}</b>건 · 발생 ${ms[0] || '-'} ~ ${ms[ms.length - 1] || '-'}`;
@@ -337,11 +357,8 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
   // ---------- 필터
   const SEL = { fMode: 'mode', fBiz: 'biz', fArea: 'area', fNation: 'nation', fResp: 'resp' };
   function initFilters() {
-    for (const [id, k] of Object.entries(SEL)) {
-      const c = {}; ALL.forEach(r => { const v = r[k] || '(빈칸)'; c[v] = (c[v] || 0) + 1; });
-      const opts = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 60);
-      $('#' + id).innerHTML = '<option value="">전체</option>' + opts.map(([v, n]) => `<option value="${esc(v)}">${esc(v)} (${fmt(n)})</option>`).join('');
-    }
+    for (const id of Object.keys(SEL)) $('#' + id).value = '';
+    $('#fTrv').value = ''; $('#fBasis').value = 'date'; setBasis();
     const g = {}; ALL.forEach(r => { g[r.group || '(빈칸)'] = (g[r.group || '(빈칸)'] || 0) + 1; });
     // 정시성(On-Time)은 이번 체계 분류 대상이 아니라 기본으로 뺀다
     $('#fGroup').innerHTML = Object.entries(g).sort((a, b) => b[1] - a[1]).map(([v, n]) => `<label style="display:flex;gap:4px;align-items:center;color:var(--ink)"><input type="checkbox" value="${esc(v)}" ${/on-?time/i.test(v) ? '' : 'checked'}>${esc(v)} <span class="muted">${fmt(n)}</span></label>`).join('');
@@ -349,14 +366,43 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
     $('#fFrom').value = ms[0] || ''; $('#fTo').value = ms[ms.length - 1] || '';
     S.sel = null;
   }
-  function rows() {
+  // 기간 기준(발생일·등록일): 날짜 칸에서 YYYY-MM을 읽는다
+  function ymOf(v) {
+    v = String(v || '').trim(); if (!v) return '';
+    let m = v.match(/^(\d{4})[-./](\d{1,2})/); if (m) return m[1] + '-' + m[2].padStart(2, '0');
+    m = v.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/); if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + m[1].padStart(2, '0'); }
+    const d = new Date(v); return isNaN(d) ? '' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+  const BASIS = { date: '발생일', reg: '등록일' };
+  function setBasis() {
+    const b = $('#fBasis').value; ALL.forEach(r => { r.ym = ymOf(r[b]); });
+    const ms = ALL.map(r => r.ym).filter(Boolean).sort();
+    $('#fFrom').value = ms[0] || ''; $('#fTo').value = ms[ms.length - 1] || '';
+  }
+  // 필터 하나를 뺀 나머지 조건으로 거른다 (skip = 'group' / 'mode' … : 목록 건수를 다른 필터에 맞춰 다시 셀 때)
+  function filt(skip) {
     const gs = new Set([...$('#fGroup').querySelectorAll('input:checked')].map(i => i.value));
     const f = $('#fFrom').value, t = $('#fTo').value;
-    const sv = Object.fromEntries(Object.entries(SEL).map(([id, k]) => [k, $('#' + id).value]));
-    return ALL.filter(r => gs.has(r.group || '(빈칸)') && (!f || !r.ym || r.ym >= f) && (!t || !r.ym || r.ym <= t)
-      && Object.entries(sv).every(([k, v]) => !v || (r[k] || '(빈칸)') === v));
+    const sv = Object.entries(SEL).map(([id, k]) => [k, $('#' + id).value]).filter(([k, v]) => v && k !== skip);
+    const tv = skip === 'trv' ? '' : $('#fTrv').value;
+    return ALL.filter(r => (!tv || (tv === 'Y' ? r.trv : tv === 'N' ? !r.trv : !!r.trg)) && (skip === 'group' || gs.has(r.group || '(빈칸)')) && (!f || !r.ym || r.ym >= f) && (!t || !r.ym || r.ym <= t)
+      && sv.every(([k, v]) => (r[k] || '(빈칸)') === v));
   }
-  $('#filters').addEventListener('change', () => { S.sel = null; render(); });
+  function rows() { return filt(''); }
+  // Mode·Biz. Unit·발생 구간·등록 국가·귀책 목록과 Irre. Group 건수를 지금 걸린 다른 필터에 맞춰 다시 센다
+  function refreshOptions() {
+    for (const [id, k] of Object.entries(SEL)) {
+      const el = $('#' + id), cur = el.value, c = {};
+      filt(k).forEach(r => { const v = r[k] || '(빈칸)'; c[v] = (c[v] || 0) + 1; });
+      if (cur && !c[cur]) c[cur] = 0;
+      const opts = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 80);
+      el.innerHTML = '<option value="">전체</option>' + opts.map(([v, n]) => `<option value="${esc(v)}">${esc(v)} (${fmt(n)})</option>`).join('');
+      el.value = cur;
+    }
+    const g = {}; filt('group').forEach(r => { g[r.group || '(빈칸)'] = (g[r.group || '(빈칸)'] || 0) + 1; });
+    $('#fGroup').querySelectorAll('label').forEach(l => { const v = l.querySelector('input').value; l.querySelector('.muted').textContent = fmt(g[v] || 0); });
+  }
+  $('#filters').addEventListener('change', e => { if (e.target.id === 'fBasis') setBasis(); S.sel = null; render(); });
   for (const id of ['fMetric', 'fAxis']) $('#' + id).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     $('#' + id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
@@ -373,8 +419,8 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
   let R = [];
 
   function render() {
-    R = rows();
-    tiles(); heat(); causeBars(); months(); list(); unmapped();
+    refreshOptions(); R = rows();
+    tiles(); heat(); causeBars(); months(); trvTable(); list(); unmapped();
   }
   function tiles() {
     const n = R.length, filled = R.filter(r => r.o !== NA && r.c !== NA).length, loss = R.reduce((a, r) => a + r.usd, 0);
@@ -384,6 +430,8 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
     const T = [['분석 건수', fmt(n), n === ALL.length ? '올린 파일 전체' : `올린 ${fmt(ALL.length)}건 중 필터 적용`], ['현상·원인 입력', n ? (filled / n * 100).toFixed(1) + '%' : '-', `${fmt(filled)}건 입력 · ${fmt(n - filled)}건 빈칸`],
       ['실제 손실액(USD)', usd(loss), 'Actual Loss Amt 합계'], ['원인 미상(U) 비율', filled ? (unk / filled * 100).toFixed(1) + '%' : '-', `${fmt(unk)}건`],
       ['가장 많은 현상', esc(to), `${esc(toN)} · ${fmt(tn)}건`], ['가장 많은 원인', esc(tc), `${esc(tcN)} · ${fmt(tcn)}건`]];
+    const tr = R.filter(r => r.trv), tl = tr.reduce((a, r) => a + r.usd, 0);
+    T.push(['반복 소액(Trivial)', n ? (tr.length / n * 100).toFixed(1) + '%' : '-', `${fmt(tr.length)}건 · ${usd(tl)}`]);
     if (bad) T.push(['코드로 읽지 못함', fmt(bad), '아래 목록 확인']);
     $('#tiles').innerHTML = T.map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v" title="${v}" style="${String(v).length > 8 ? 'font-size:19px;line-height:1.68' : ''}">${v}</div><div class="s">${s}</div></div>`).join('');
   }
@@ -469,7 +517,7 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
   });
   for (const [id, k] of [['oOnly', 'onlyO'], ['cOnly', 'onlyC']]) $('#' + id).addEventListener('change', e => { e.stopPropagation(); S[k] = e.target.checked; S.sel = null; heat(); list(); });
   function pick(k, fn, label) { S.sel = { k, fn, label }; heat(); causeBars(); list(); $('#lTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  $('#lclear').addEventListener('click', () => { S.sel = null; heat(); causeBars(); list(); });
+  $('#lclear').addEventListener('click', () => { S.sel = null; heat(); causeBars(); trvTable(); list(); });
 
   function causeBars() {
     const g = S.axis === 'g', c = {};
@@ -489,7 +537,7 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
   function months() {
     const groups = [...OG, '그 밖'];
     const gi = r => { const i = OG.indexOf(r.og); return i < 0 ? OG.length : i; };
-    const r0 = ALL.map(r => (r.reg || '').slice(0, 7)).filter(Boolean).sort()[0] || '';
+    const r0 = ALL.map(r => ymOf(r.reg)).filter(Boolean).sort()[0] || '';
     const mk = r => !r.ym ? '날짜 없음' : (r0 && r.ym < r0 ? '이전' : r.ym);
     const m = {}; R.forEach(r => { const k = mk(r); (m[k] = m[k] || groups.map(() => [])); m[k][gi(r)].push(r); });
     const keys = Object.keys(m).sort((a, b) => (a === '이전' ? '' : a) < (b === '이전' ? '' : b) ? -1 : 1);
@@ -511,24 +559,63 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
     });
     s += `<line x1="${P.l}" x2="${W - P.r}" y1="${P.t + ih}" y2="${P.t + ih}" stroke="var(--muted)"/></svg>`;
     $('#month').innerHTML = s;
-    $('#mTitle').textContent = `월별 현상 대분류 (${S.metric === 'n' ? '건수' : '손실액 USD'}, 발생일 기준)`;
+    $('#mTitle').textContent = `월별 현상 대분류 (${S.metric === 'n' ? '건수' : '손실액 USD'}, ${BASIS[$('#fBasis').value]} 기준)`;
     $('#mLegend').innerHTML = groups.map((gname, j) => `<span><i style="background:${j < OG.length ? GCOL[j] : 'var(--cx)'}"></i>${esc(gname)}</span>`).join('') + '<span>· 그 밖 = 미분류·미입력·읽지 못함 · 이전 = 등록 시작 달보다 앞서 발생한 건</span>';
   }
   $('#month').addEventListener('click', e => {
     const t = e.target.closest('rect[data-m]'); if (!t) return; const mm = t.dataset.m, j = +t.dataset.g;
-    const r0 = ALL.map(r => (r.reg || '').slice(0, 7)).filter(Boolean).sort()[0] || '';
+    const r0 = ALL.map(r => ymOf(r.reg)).filter(Boolean).sort()[0] || '';
     pick('m|' + mm + '|' + j, r => (!r.ym ? '날짜 없음' : (r0 && r.ym < r0 ? '이전' : r.ym)) === mm && (OG.indexOf(r.og) < 0 ? OG.length : OG.indexOf(r.og)) === j, `${mm} · ${[...OG, '그 밖'][j]}`);
   });
+
+  // ---------- 반복 소액(Trivial): 작업/v7/trivial.py와 같은 규칙
+  const TRIVIAL_MAX = 500;
+  const tnorm = t => String(t || '').toLowerCase().replace(/irre\p{Nd}+|[a-z]*\p{Nd}[\p{L}\p{N}_\-\/.]*/gu, ' ').replace(/[^\p{L}\p{N}_]+/gu, ' ').split(' ').filter(Boolean).join(' ');
+  const grams = t => { const a = Array.from(t), g = new Set(); if (!a.length) return g; for (let i = 0; i < Math.max(1, a.length - 2); i++) g.add(a.slice(i, i + 3).join('')); return g; };
+  const jac = (a, b) => { if (!a.size || !b.size) return 0; let n = 0; const [s, l] = a.size < b.size ? [a, b] : [b, a]; for (const x of s) if (l.has(x)) n++; return n / (a.size + b.size - n); };
+  function repeats(rows) {
+    const by = new Map();
+    for (const r of rows) {
+      r.trg = ''; r.trn = 0; r.trv = false;
+      if (!r.regid) continue;
+      const k = r.regid + '\u0001' + r.reason + '\u0001' + r.nation;
+      (by.get(k) || by.set(k, []).get(k)).push({ r, g: grams(tnorm(r.title) + ' | ' + tnorm(r.detail)) });
+    }
+    const all = [];
+    for (const xs of by.values()) {
+      if (xs.length < 3) continue;
+      const par = xs.map((_, i) => i), f = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+      for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) if (f(i) !== f(j) && jac(xs[i].g, xs[j].g) >= 0.6) par[f(i)] = f(j);
+      const cl = new Map(); xs.forEach((x, i) => { const p = f(i); (cl.get(p) || cl.set(p, []).get(p)).push(x.r); });
+      for (const c of cl.values()) if (c.length >= 3) all.push(c);
+    }
+    const mn = c => c.reduce((m, r) => r.no < m ? r.no : m, c[0].no);
+    all.map(c => [mn(c), c]).sort((a, b) => a[0] < b[0] ? -1 : 1).forEach(([, c], i) => {
+      const id = 'TRV-' + String(i + 1).padStart(3, '0');
+      c.forEach(r => { r.trg = id; r.trn = c.length; r.trv = r.usd <= TRIVIAL_MAX; });
+    });
+  }
+  function trvTable() {
+    const g = new Map(); R.forEach(r => { if (r.trg) (g.get(r.trg) || g.set(r.trg, []).get(r.trg)).push(r); });
+    const top = (rs, f) => { const c = {}; rs.forEach(r => { const k = f(r); c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, n]) => `${k} ${fmt(n)}`).join(', '); };
+    const items = [...g.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1));
+    const nt = R.filter(r => r.trv).length;
+    $('#tTitle').textContent = `반복 소액(Trivial) 묶음: ${fmt(items.length)}개 · Trivial ${fmt(nt)}건`;
+    $('#trv').innerHTML = `<thead><tr><th>묶음</th><th>건수</th><th>Trivial</th><th>등록 국가</th><th>Irre. Reason</th><th>주요 현상</th><th>주요 원인</th><th>손실 USD</th><th>발생 기간</th><th>대표 제목</th></tr></thead><tbody>` +
+      items.slice(0, 300).map(([id, rs]) => { const ms = rs.map(r => r.ym).filter(Boolean).sort();
+        return `<tr data-g="${esc(id)}" class="${S.sel && S.sel.k === 'trv|' + id ? 'sel' : ''}"><td class="no">${esc(id)}</td><td class="n">${fmt(rs.length)}</td><td class="n">${fmt(rs.filter(r => r.trv).length)}</td><td>${esc(rs[0].nation)}</td><td>${esc(rs[0].reason)}</td>
+        <td class="cd">${esc(top(rs, r => oLabel(r.o)))}</td><td class="cd">${esc(top(rs, r => cLabel(r.c)))}</td><td class="n">${usd(rs.reduce((a, r) => a + r.usd, 0))}</td><td class="no">${esc(ms[0] || '')}${ms.length && ms[ms.length - 1] !== ms[0] ? ' ~ ' + esc(ms[ms.length - 1]) : ''}</td><td>${esc(rs[0].title.slice(0, 90))}</td></tr>`; }).join('') + '</tbody>';
+  }
+  $('#trv').addEventListener('click', e => { const tr = e.target.closest('tr[data-g]'); if (!tr) return; const id = tr.dataset.g; pick('trv|' + id, r => r.trg === id, `반복 묶음 ${id}`); trvTable(); });
 
   function selRows() { return S.sel ? R.filter(S.sel.fn) : []; }
   function list() {
     const rs = selRows();
     if (!S.sel) { $('#lTitle').textContent = '선택한 건'; $('#list').innerHTML = ''; $('#lNote').textContent = '표의 칸이나 막대를 누르면 해당 건이 나옵니다.'; return; }
     const sorted = rs.slice().sort((a, b) => b.usd - a.usd || (b.date > a.date ? 1 : -1)), shown = sorted.slice(0, 500);
-    const tpl = localStorage.getItem('qmsDash.link') || '';
     $('#lTitle').textContent = `${S.sel.label}: ${fmt(rs.length)}건 · ${usd(rs.reduce((a, r) => a + r.usd, 0))}`;
     $('#list').innerHTML = `<thead><tr><th>Irre. No.</th><th>발생일</th><th>Group</th><th>Mode</th><th>구간</th><th>현상</th><th>원인</th><th>손실 USD</th><th>Title / Detail</th></tr></thead><tbody>` +
-      shown.map(r => `<tr><td class="no">${tpl ? `<a href="${esc(tpl.replace('{no}', encodeURIComponent(r.no)))}" target="_blank" rel="noopener">${esc(r.no)}</a>` : esc(r.no)}</td><td class="no">${esc(r.date)}</td><td>${esc(r.group)}</td><td>${esc(r.mode)}</td><td>${esc(r.area)}</td>
+      shown.map(r => `<tr><td class="no irre${r.no === HL ? ' hl' : ''}" data-no="${esc(r.no)}" title="더블클릭하면 QMS 상세 화면을 엽니다">${esc(r.no)}${r.trv ? ' <span class="badge" title="반복 소액(Trivial) ' + esc(r.trg) + '">T</span>' : ''}</td><td class="no">${esc(r.date)}</td><td>${esc(r.group)}</td><td>${esc(r.mode)}</td><td>${esc(r.area)}</td>
       <td class="cd">${esc(oLabel(r.o))}</td><td class="cd">${esc(cLabel(r.c))}</td><td class="n">${r.usd ? usd(r.usd) : ''}</td><td><b>${esc(r.title)}</b><br><span class="muted">${esc(r.detail.slice(0, 220))}</span></td></tr>`).join('') + '</tbody>';
     $('#lNote').textContent = rs.length > 500 ? `손실액 큰 순으로 500건만 보입니다. 전체는 목록 CSV로 내려받으세요.` : '손실액 큰 순';
   }
@@ -567,12 +654,28 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
   });
   $('#lcsv').addEventListener('click', () => {
     const rs = selRows(); if (!rs.length) return;
-    dl('QMS_선택목록.csv', [['Irre. No.', '발생일', 'Group', 'Type 1', 'Type 2', 'Reason', 'Mode', 'Biz. Unit', '구간', '등록 국가', 'Resp. Group', '현상', '원인', '손실 USD', 'Title'],
-      ...rs.map(r => [r.no, r.date, r.group, r.t1, r.t2, r.reason, r.mode, r.biz, r.area, r.nation, r.resp, oLabel(r.o), cLabel(r.c), r.usd, r.title])]);
+    dl('QMS_선택목록.csv', [['Irre. No.', '발생일', 'Group', 'Type 1', 'Type 2', 'Reason', 'Mode', 'Biz. Unit', '구간', '등록 국가', 'Resp. Group', '현상', '원인', '손실 USD', 'Trivial', '반복 묶음', 'Title'],
+      ...rs.map(r => [r.no, r.date, r.group, r.t1, r.t2, r.reason, r.mode, r.biz, r.area, r.nation, r.resp, oLabel(r.o), cLabel(r.c), r.usd, r.trv ? 'Y' : '', r.trg, r.title])]);
   });
 
   const lt = $('#linkTpl'); lt.value = localStorage.getItem('qmsDash.link') || '';
-  lt.addEventListener('change', () => { const v = lt.value.trim(); if (v && !/^https?:\/\//i.test(v)) { lt.value = ''; return; } localStorage.setItem('qmsDash.link', v); list(); });
+  const okTpl = v => /^https?:\/\//i.test(v) && v.includes('{no}');
+  lt.addEventListener('change', () => { const v = lt.value.trim(); if (v && !okTpl(v)) { lt.value = localStorage.getItem('qmsDash.link') || ''; alert('https://로 시작하고 {no}가 들어간 주소를 넣으세요.'); return; } localStorage.setItem('qmsDash.link', v); });
+  // 목록의 Irre. No. 더블클릭 → 새 탭으로 QMS 상세, 번호 노란색 (다른 번호를 누르면 앞 표시는 지움)
+  let HL = '';
+  $('#list').addEventListener('dblclick', e => {
+    const td = e.target.closest('td.irre'); if (!td) return;
+    getSelection().removeAllRanges();
+    let tpl = localStorage.getItem('qmsDash.link') || '';
+    if (!okTpl(tpl)) {
+      const v = (prompt('QMS 상세 화면 주소를 넣으세요. 번호 자리에 {no}를 씁니다. (이 브라우저에만 저장)', '') || '').trim();
+      if (!okTpl(v)) { if (v) alert('https://로 시작하고 {no}가 들어간 주소를 넣으세요.'); return; }
+      localStorage.setItem('qmsDash.link', v); lt.value = v; tpl = v;
+    }
+    HL = td.dataset.no;
+    $('#list').querySelectorAll('td.irre.hl').forEach(x => x.classList.remove('hl')); td.classList.add('hl');
+    window.open(tpl.replace('{no}', encodeURIComponent(HL)), '_blank', 'noopener');
+  });
 })();
 </script>
 </body>
