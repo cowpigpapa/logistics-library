@@ -155,8 +155,8 @@ details summary{cursor:pointer;font-weight:700}
       <input type="password" id="sPw" autocomplete="off" placeholder="파일 암호" aria-label="파일 암호">
       <div class="btns"><button type="submit" class="pri" data-act="view">샘플로 보기</button><button type="submit" data-act="save">샘플 원본 내려받기</button></div>
       <span class="muted" style="font-size:13px">샘플 원본: 2026년 QMS 원본 3개(정시성 제외 9,015건, 12-08 13시 내려받기)에 v17 현상·원인과 반복 소액 열(Repeat Group·Repeat Count·Trivial Y/N)을 넣고, Irre. Detail의 양식 글은 지우고 빈 Detail은 Impact로 채운 파일(Detail Fix 열)</span>
-      <div class="btns"><button type="submit" data-act="xlsm">유형 체계 엑셀 v17 내려받기</button></div>
-      <span class="muted" style="font-size:13px">QMS_부적합유형_최종안_v17.xlsm (약 3.0MB, 2026-12-08 13시 내려받기 기준): 현상 21 × 원인 36 체계, 현상×원인 표, AI 판정 규칙, 전체 리스트, 반복 소액(Trivial). 매크로가 있어 내려받은 뒤 파일 오른쪽 클릭 → 속성 → 차단 해제를 체크하고 여세요.</span>
+      <div class="btns"><button type="submit" data-act="xlsm">유형 체계 엑셀 v18 내려받기</button></div>
+      <span class="muted" style="font-size:13px">QMS_부적합유형_최종안_v18.xlsm (약 3.0MB, 2026-12-08 13시 내려받기 기준, 현상×원인 표는 대분류로 접어 둠): 현상 21 × 원인 36 체계, 현상×원인 표, AI 판정 규칙, 전체 리스트, 반복 소액(Trivial). 매크로가 있어 내려받은 뒤 파일 오른쪽 클릭 → 속성 → 차단 해제를 체크하고 여세요.</span>
     </form>
   </div>
 
@@ -209,7 +209,7 @@ details summary{cursor:pointer;font-weight:700}
         <h2 id="tTitle">반복 소액(Trivial) 묶음</h2>
         <span class="note">줄을 누르면 아래 목록에 그 묶음의 건이 나옵니다</span>
       </div>
-      <p class="note" style="margin:0 0 10px">같은 등록자(Registrant ID)·같은 Irre. Reason·같은 등록 국가에서 제목·내용이 거의 같은 건이 3건 이상이면 반복 묶음, 그중 실제 손실 USD 500 이하가 Trivial입니다. Irre. Detail의 양식 글은 빼고, 빈 Detail은 Impact로 채워 비교합니다. 묶음 번호는 유형 체계 엑셀 v17과 같습니다. 대표 Irre. No.를 더블클릭하면 QMS 상세가 열립니다.</p>
+      <p class="note" style="margin:0 0 10px">같은 등록자(Registrant ID)·같은 Irre. Reason·같은 등록 국가에서 제목·내용이 거의 같은 건이 3건 이상이면 반복 묶음, 그중 실제 손실 USD 500 이하가 Trivial입니다. Irre. Detail의 양식 글은 빼고, 빈 Detail은 Impact로 채워 비교합니다. 묶음 번호는 유형 체계 엑셀 v18과 같습니다. 대표 Irre. No.를 더블클릭하면 QMS 상세가 열립니다.</p>
       <div class="list" style="max-height:440px"><table id="trv" class="trv"></table></div>
     </div>
 
@@ -376,7 +376,7 @@ const TAX = /* 체계 v17 (2026-12-08, 현상·원인 항목은 v14와 같음): 
     try {
       if (act === 'xlsm') {
         msg('엑셀 파일을 받아 푸는 중…');
-        const f = await unlock({ file: '/lab/files/qms-taxonomy.bin', name: 'QMS_부적합유형_최종안_v17.xlsm' }, pw);
+        const f = await unlock({ file: '/lab/files/qms-taxonomy.bin', name: 'QMS_부적합유형_최종안_v18.xlsm' }, pw);
         const url = URL.createObjectURL(new Blob([f], { type: 'application/vnd.ms-excel.sheet.macroEnabled.12' })), a = document.createElement('a');
         a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
         msg('유형 체계 엑셀을 내려받았습니다. 속성 → 차단 해제 후 여세요.', 'ok'); sessionStorage.setItem(PWKEY, pw); return;
