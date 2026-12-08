@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>QMS 현상×원인 대시보드 · 작업 중 · Logistics Library</title>
+<title>QMS 부적합 분석 · 작업 중 · Logistics Library</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261004-01">
 <style>
 /* 관리자 전용. QMS 내려받기 파일(xlsx)을 브라우저 안에서만 읽어 현상×원인을 집계한다. 파일은 서버로 보내지 않는다. */
@@ -129,7 +129,7 @@ details summary{cursor:pointer;font-weight:700}
       <h1>QMS 현상×원인 대시보드</h1>
       <p class="muted">QMS 원본 엑셀(전체 열)의 Occurence·Cause 코드를 읽어 현상과 원인을 교차 분석합니다. 파일은 이 브라우저 안에서만 읽고 서버로 보내지 않습니다.</p>
     </div>
-    <div class="status hide" id="status"><span class="chip" id="chip"></span><button id="again">다른 파일 올리기</button></div>
+    <div class="status hide" id="status"><span class="chip" id="chip"></span><button id="again">다른 파일 올리기 · 내려받기</button></div>
   </header>
   <p class="msg" id="msg"></p>
 
@@ -141,10 +141,13 @@ details summary{cursor:pointer;font-weight:700}
       <input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv" multiple class="hide">
     </label>
     <form class="card sample" id="sample">
-      <b>샘플 데이터로 먼저 보기</b>
-      <span class="muted">2026년 원본 3개(정시성 제외 8,951건)에 v15 기준 현상·원인과 반복 소액 열(Repeat Group·Repeat Count·Trivial Y/N)을 넣은 파일입니다. 고객사·직원 정보가 있어 암호화해 두었습니다. 암호는 QMS 신규 유형 페이지와 같습니다.</span>
-      <input type="password" id="sPw" autocomplete="off" placeholder="파일 암호" aria-label="샘플 파일 암호">
-      <div class="btns"><button type="submit" class="pri" data-act="view">샘플로 보기</button><button type="submit" data-act="save">샘플 파일 내려받기</button></div>
+      <b>자료 (암호)</b>
+      <span class="muted">고객사·직원 정보가 있어 암호화해 두었습니다. 암호를 넣으면 이 브라우저 안에서 풀리고, 암호는 어디로도 보내지 않습니다.</span>
+      <input type="password" id="sPw" autocomplete="off" placeholder="파일 암호" aria-label="파일 암호">
+      <div class="btns"><button type="submit" class="pri" data-act="view">샘플로 보기</button><button type="submit" data-act="save">샘플 원본 내려받기</button></div>
+      <span class="muted" style="font-size:13px">샘플 원본: 2026년 QMS 원본 3개(정시성 제외 8,951건)에 v15 현상·원인과 반복 소액 열(Repeat Group·Repeat Count·Trivial Y/N)을 넣은 파일</span>
+      <div class="btns"><button type="submit" data-act="xlsm">유형 체계 엑셀 v15 내려받기</button></div>
+      <span class="muted" style="font-size:13px">QMS_부적합유형_최종안_v15.xlsm (약 3.0MB, 2026-12-08 09:58): 현상 21 × 원인 36 체계, 현상×원인 표, AI 판정 규칙, 전체 리스트, 반복 소액(Trivial). 매크로가 있어 내려받은 뒤 파일 오른쪽 클릭 → 속성 → 차단 해제를 체크하고 여세요.</span>
     </form>
   </div>
 
@@ -339,6 +342,13 @@ const TAX = /* 체계 v15 (2026-12-08, 현상·원인은 v14와 같음): 현상 
     const act = e.submitter && e.submitter.dataset.act, btns = [...$('#sample').querySelectorAll('button')];
     btns.forEach(b => b.disabled = true);
     try {
+      if (act === 'xlsm') {
+        msg('엑셀 파일을 받아 푸는 중…');
+        const f = await unlock({ file: '/lab/files/qms-taxonomy.bin', name: 'QMS_부적합유형_최종안_v15.xlsm' }, pw);
+        const url = URL.createObjectURL(new Blob([f], { type: 'application/vnd.ms-excel.sheet.macroEnabled.12' })), a = document.createElement('a');
+        a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+        msg('유형 체계 엑셀을 내려받았습니다. 속성 → 차단 해제 후 여세요.', 'ok'); return;
+      }
       const files = [];
       for (const s of SAMPLES) { msg(`샘플 파일을 받아 푸는 중… (${files.length + 1}/${SAMPLES.length})`); files.push(await unlock(s, pw)); }
       if (act === 'save') {
