@@ -9,7 +9,7 @@
 <style>
 /* 관리자 전용. QMS 내려받기 파일(xlsx)을 브라우저 안에서만 읽어 현상×원인을 집계한다. 파일은 서버로 보내지 않는다. */
 :root{--bg:#eef1f4;--paper:#fff;--ink:#191919;--muted:#5d6670;--line:#d3d9df;--grid:#e6eaee;--blue:#1f5fbf;--f:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;
---s100:#cce3fd;--s150:#b6d5f8;--s200:#9dc8f7;--s250:#84b9f3;--s300:#6aabf1;--s400:#338ced;--s450:#257de0;--s500:#2370cd;--s550:#1b64be;--s600:#1757ac;--s650:#0f4a96;--s700:#0e3d7e;
+--s100:#fde0dc;--s150:#fccbc4;--s200:#fab5ab;--s250:#f79e92;--s300:#f3877a;--s400:#ec6b5c;--s450:#e05547;--s500:#cf4234;--s550:#ba3427;--s600:#a3281d;--s650:#8b1e15;--s700:#72160f;
 --c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--cx:#b9c0c7}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f)}
@@ -154,9 +154,9 @@ details summary{cursor:pointer;font-weight:700}
       <span class="muted">고객사·직원 정보가 있어 암호화해 두었습니다. 암호를 넣으면 이 브라우저 안에서 풀리고, 암호는 어디로도 보내지 않습니다.</span>
       <input type="password" id="sPw" autocomplete="off" placeholder="파일 암호" aria-label="파일 암호">
       <div class="btns"><button type="submit" class="pri" data-act="view">샘플로 보기</button><button type="submit" data-act="save">샘플 원본 내려받기</button></div>
-      <span class="muted" style="font-size:13px">샘플 원본: 2026년 QMS 원본 3개(정시성 제외 9,015건, 12-08 13시 내려받기)에 v17 현상·원인과 반복 소액 열(Repeat Group·Repeat Count·Trivial Y/N)을 넣고, Irre. Detail의 양식 글은 지우고 빈 Detail은 Impact로 채운 파일(Detail Fix 열)</span>
+      <span class="muted" style="font-size:13px">샘플 원본: 2026년 QMS 원본 3개(정시성 제외 9,015건, 12-08 13시 내려받기)에 v18 현상·원인과 반복 소액 열(Repeat Group·Repeat Count·Trivial Y/N)을 넣고, Irre. Detail의 양식 글은 지우고 빈 Detail은 Impact로 채운 파일(Detail Fix 열)</span>
       <div class="btns"><button type="submit" data-act="xlsm">유형 체계 엑셀 v18 내려받기</button></div>
-      <span class="muted" style="font-size:13px">QMS_부적합유형_최종안_v18.xlsm (약 3.0MB, 2026-12-08 13시 내려받기 기준, 현상×원인 표는 대분류로 접어 둠): 현상 21 × 원인 36 체계, 현상×원인 표, AI 판정 규칙, 전체 리스트, 반복 소액(Trivial). 매크로가 있어 내려받은 뒤 파일 오른쪽 클릭 → 속성 → 차단 해제를 체크하고 여세요.</span>
+      <span class="muted" style="font-size:13px">QMS_부적합유형_최종안_v18.xlsm (약 3.6MB, 2026-12-08 13시 내려받기 기준): 현상 20 × 원인 30 체계와 보고 카테고리, 현상×원인 표(대분류로 접어 둠), AI 판정 규칙, 전체 리스트, 매칭불가 리스트(추천 원인), 반복 소액(Trivial). 매크로가 있어 내려받은 뒤 파일 오른쪽 클릭 → 속성 → 차단 해제를 체크하고 여세요.</span>
     </form>
   </div>
 
@@ -225,7 +225,7 @@ details summary{cursor:pointer;font-weight:700}
     <div class="card">
       <details id="unmBox">
         <summary id="unmSum">코드로 읽지 못한 값</summary>
-        <p class="note" style="margin:6px 0">Occurence·Cause 칸 맨 앞의 코드(예: C2, U1)나 항목 이름으로 읽습니다. 아래 값은 체계에 없는 값이라 표에서 '읽지 못함'으로 셉니다.</p>
+        <p class="note" style="margin:6px 0">Occurence·Cause 칸 맨 앞의 코드(예: C2, P4)나 항목 이름, 매칭불가로 읽습니다. 예전 코드 U1·U3·R2·R5는 매칭불가, U2는 E1, S1은 S2로 읽습니다. 아래 값은 체계에 없는 값이라 표에서 '읽지 못함'으로 셉니다.</p>
         <table class="unm" id="unm"></table>
       </details>
     </div>
@@ -241,7 +241,7 @@ details summary{cursor:pointer;font-weight:700}
 </main>
 <div class="tip" id="tip"></div>
 <script>
-const TAX = /* 체계 v17 (2026-12-08, 현상·원인 항목은 v14와 같음): 현상 21 × 원인 36 */{"occ":[{"code":"O1","name":"장기체화","group":"운영이슈"},{"code":"O2","name":"운송지연","group":"운영이슈"},{"code":"O3","name":"세관·행정·법률·규제 위반","group":"운영이슈"},{"code":"O4","name":"재고차이(창고·보관)","group":"운영이슈"},{"code":"O5","name":"오출고·오배송","group":"운영이슈"},{"code":"O6","name":"유휴비용(미사용 비용 지불)","group":"운영이슈"},{"code":"O7","name":"정산이슈(과청구·오청구·미청구)","group":"운영이슈"},{"code":"O8","name":"엠바고(선적거부)","group":"운영이슈"},{"code":"O9","name":"계약·서비스 기준 미준수","group":"운영이슈"},{"code":"O10","name":"서류 관리 이슈 (OBL 미회수, 분실 등)","group":"운영이슈"},{"code":"C1","name":"포장파손(포장손상,오염,개봉,수침)","group":"고객화물"},{"code":"C2","name":"제품파손(외관손상,오염,고장,변질,수침)","group":"고객화물"},{"code":"C3","name":"제품분실·도난·강도","group":"고객화물"},{"code":"C4","name":"온도이탈","group":"고객화물"},{"code":"C5","name":"봉인훼손,변경","group":"고객화물"},{"code":"F1","name":"시설 파손","group":"시설·장비"},{"code":"F2","name":"작업장비 파손·분실","group":"시설·장비"},{"code":"T1","name":"컨테이너 파손·분실","group":"운송장비"},{"code":"T2","name":"트레일러·샤시 파손·분실","group":"운송장비"},{"code":"T3","name":"차량 파손","group":"운송장비"},{"code":"H1","name":"인명사고","group":"인명사고"}],"cau":[{"code":"P1","name":"화물 취급 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P2","name":"작업 장비 조작 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P3","name":"피킹·검수·라벨 실수","group":"휴먼에러(당사·위탁운영)"},{"code":"P4","name":"정보·서류 오류","group":"휴먼에러(당사·위탁운영)"},{"code":"P5","name":"표준절차·지시 미준수","group":"휴먼에러(당사·위탁운영)"},{"code":"P6","name":"계약·운영 조건 불일치","group":"휴먼에러(당사·위탁운영)"},{"code":"P7","name":"계약·사전 검토 미흡","group":"휴먼에러(당사·위탁운영)"},{"code":"L1","name":"포장 불량","group":"포장·적재·화물"},{"code":"L2","name":"적재·고박 불량","group":"포장·적재·화물"},{"code":"L3","name":"화물 고유 결함(보냉제·패시브박스 결함)","group":"포장·적재·화물"},{"code":"E1","name":"운송장비 고장","group":"설비·시스템 결함"},{"code":"E2","name":"시설·작업환경 결함","group":"설비·시스템 결함"},{"code":"E3","name":"IT 시스템 오류","group":"설비·시스템 결함"},{"code":"N1","name":"결로·습기","group":"환경 요인"},{"code":"N2","name":"강우 노출","group":"환경 요인"},{"code":"N3","name":"외기 온도·해충·이물·타 화물 영향","group":"환경 요인"},{"code":"R1","name":"창고 부족","group":"운영 여건"},{"code":"R2","name":"선복부족","group":"운영 여건"},{"code":"R3","name":"항만·터미널·운송 혼잡(물량 증가, 장비 부족)","group":"운영 여건"},{"code":"R4","name":"일정 변경(기항 생략·Roll-over·환적 차질)","group":"운영 여건"},{"code":"R5","name":"인력 부족(연휴·휴무·미충원)","group":"운영 여건"},{"code":"X1","name":"세관·검역 검사","group":"외부 영향"},{"code":"X2","name":"화주·수하인 사정","group":"외부 영향"},{"code":"X3","name":"운송사·터미널 작업 실수","group":"외부 영향"},{"code":"S1","name":"도난","group":"보안"},{"code":"S2","name":"강도·하이재킹","group":"보안"},{"code":"S3","name":"사기·위조·해킹·고의 훼손","group":"보안"},{"code":"A1","name":"도로 교통사고","group":"사고"},{"code":"A2","name":"선박·항공기·철도 사고","group":"사고"},{"code":"A3","name":"항만·터미널 사고","group":"사고"},{"code":"A4","name":"창고 시설물 사고(랙붕괴·적치물 전도)","group":"사고"},{"code":"D1","name":"자연재해(홍수·태풍·지진)","group":"불가항력"},{"code":"D2","name":"전쟁·파업·폭동·사회 불안","group":"불가항력"},{"code":"U1","name":"원인 미상","group":"원인 미상"},{"code":"U2","name":"컨테이너 구멍·노후","group":"원인 미상"},{"code":"U3","name":"기타(확인요망)","group":"원인 미상"}],"ogroups":["운영이슈","고객화물","시설·장비","운송장비","인명사고"],"cgroups":["휴먼에러(당사·위탁운영)","포장·적재·화물","설비·시스템 결함","환경 요인","운영 여건","외부 영향","보안","사고","불가항력","원인 미상"]};
+const TAX = /* 체계 v18 (2026-12-08 재작업: O8 삭제, 원인 R2·R5·U1~U3 삭제, S1은 S2에 포함, 원인 없는 건은 매칭불가): 현상 20 × 원인 30 + 매칭불가 */{"occ":[{"code":"O1","name":"장기체화","group":"운영이슈"},{"code":"O2","name":"운송지연","group":"운영이슈"},{"code":"O3","name":"세관·행정·법률·규제 위반","group":"운영이슈"},{"code":"O4","name":"재고차이(창고·보관)","group":"운영이슈"},{"code":"O5","name":"오출고·오배송","group":"운영이슈"},{"code":"O6","name":"유휴비용(미사용 비용 지불)","group":"운영이슈"},{"code":"O7","name":"정산이슈(과청구·오청구·미청구)","group":"운영이슈"},{"code":"O9","name":"계약·서비스 기준 미준수","group":"운영이슈"},{"code":"O10","name":"서류 관리 이슈 (OBL 미회수, 분실 등)","group":"운영이슈"},{"code":"C1","name":"포장파손(포장손상,오염,개봉,수침)","group":"고객화물"},{"code":"C2","name":"제품파손(외관손상,오염,고장,변질,수침)","group":"고객화물"},{"code":"C3","name":"제품분실·도난·강도","group":"고객화물"},{"code":"C4","name":"온도이탈","group":"고객화물"},{"code":"C5","name":"봉인훼손,변경","group":"고객화물"},{"code":"F1","name":"시설 파손","group":"시설·장비"},{"code":"F2","name":"작업장비 파손·분실","group":"시설·장비"},{"code":"T1","name":"컨테이너 파손·분실","group":"운송장비"},{"code":"T2","name":"트레일러·샤시 파손·분실","group":"운송장비"},{"code":"T3","name":"차량 파손","group":"운송장비"},{"code":"H1","name":"인명사고","group":"인명사고"}],"cau":[{"code":"P1","name":"화물 취급 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P2","name":"작업 장비 조작 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P3","name":"피킹·검수·라벨 실수","group":"휴먼에러(당사·위탁운영)"},{"code":"P4","name":"정보·서류 오류","group":"휴먼에러(당사·위탁운영)"},{"code":"P5","name":"표준절차·지시 미준수","group":"휴먼에러(당사·위탁운영)"},{"code":"P6","name":"계약·운영 조건 불일치","group":"휴먼에러(당사·위탁운영)"},{"code":"P7","name":"계약·사전 검토 미흡","group":"휴먼에러(당사·위탁운영)"},{"code":"L1","name":"포장 불량","group":"포장·적재·화물"},{"code":"L2","name":"적재·고박 불량","group":"포장·적재·화물"},{"code":"L3","name":"화물 고유 결함(보냉제·패시브박스 결함)","group":"포장·적재·화물"},{"code":"E1","name":"운송장비 고장","group":"설비·시스템 결함"},{"code":"E2","name":"시설·작업환경 결함","group":"설비·시스템 결함"},{"code":"E3","name":"IT 시스템 오류","group":"설비·시스템 결함"},{"code":"N1","name":"결로·습기","group":"환경 요인"},{"code":"N2","name":"강우 노출","group":"환경 요인"},{"code":"N3","name":"외기 온도·해충·이물·타 화물 영향","group":"환경 요인"},{"code":"R1","name":"창고 부족","group":"운영 여건"},{"code":"R3","name":"항만·터미널·운송 혼잡(물량 증가, 장비 부족)","group":"운영 여건"},{"code":"R4","name":"일정 변경(기항 생략·Roll-over·환적 차질)","group":"운영 여건"},{"code":"X1","name":"세관·검역 검사","group":"외부 영향"},{"code":"X2","name":"화주·수하인 사정","group":"외부 영향"},{"code":"X3","name":"운송사·터미널 작업 실수","group":"외부 영향"},{"code":"S2","name":"도난·강도·하이재킹","group":"보안"},{"code":"S3","name":"사기·위조·해킹·고의 훼손","group":"보안"},{"code":"A1","name":"도로 교통사고","group":"사고"},{"code":"A2","name":"선박·항공기·철도 사고","group":"사고"},{"code":"A3","name":"항만·터미널 사고","group":"사고"},{"code":"A4","name":"창고 시설물 사고(랙붕괴·적치물 전도)","group":"사고"},{"code":"D1","name":"자연재해(홍수·태풍·지진)","group":"불가항력"},{"code":"D2","name":"전쟁·파업·폭동·사회 불안","group":"불가항력"}],"ogroups":["운영이슈","고객화물","시설·장비","운송장비","인명사고"],"cgroups":["휴먼에러(당사·위탁운영)","포장·적재·화물","설비·시스템 결함","환경 요인","운영 여건","외부 영향","보안","사고","불가항력","매칭불가"]};
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -249,7 +249,8 @@ const TAX = /* 체계 v17 (2026-12-08, 현상·원인 항목은 v14와 같음): 
   const OBY = Object.fromEntries(OCC.map(o => [o.code, o])), CBY = Object.fromEntries(CAU.map(c => [c.code, c]));
   const GCOL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];
   const RAMP = ['--s100', '--s150', '--s200', '--s250', '--s300', '--s400', '--s450', '--s500', '--s550', '--s600', '--s650', '--s700'];
-  const NA = '미입력', BAD = '읽지 못함';
+  const NA = '미입력', BAD = '읽지 못함', NM = '매칭불가';
+  const LEGACY = { U1: NM, U3: NM, R2: NM, R5: NM, U2: 'E1', S1: 'S2' };   // v17 이전 코드로 적힌 파일도 읽기 (12/8 체계 정리)
   const fmt = n => n.toLocaleString('ko-KR', { maximumFractionDigits: 0 });
   const usd = n => (n < 0 ? '-$' : '$') + fmt(Math.abs(n));
   const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
@@ -268,11 +269,12 @@ const TAX = /* 체계 v17 (2026-12-08, 현상·원인 항목은 v14와 같음): 
   function cauCode(v) {
     v = String(v ?? '').trim(); if (!v) return NA;
     const m = v.match(/^([PLENRXSADU]\d)(?!\d)/i); if (m && CBY[m[1].toUpperCase()]) return m[1].toUpperCase();
-    if (/^미기재/.test(v)) return '미기재';
+    if (m && LEGACY[m[1].toUpperCase()]) return LEGACY[m[1].toUpperCase()];
+    if (/^(매칭불가|미기재)/.test(v)) return NM;
     return CNAME.get(norm(v)) || '?' + v;
   }
   const oGroup = c => OBY[c] ? OBY[c].group : (c.startsWith('?') ? BAD : c);
-  const cGroup = c => CBY[c] ? CBY[c].group : (c.startsWith('?') ? BAD : c);
+  const cGroup = c => CBY[c] ? CBY[c].group : c === NM ? NM : (c.startsWith('?') ? BAD : c);
 
   // ---------- 파일 읽기 (Web Worker에서 SheetJS로, 필요한 열만 넘겨받음)
   const COLS = { no: ['Irre. No.'], date: ['Occurrence Date (Irre.)', 'Occurrence Date'], reg: ['Registration Date(Irre.)'], group: ['Irre. Group'], t1: ['Irre. Type 1'], t2: ['Irre. Type 2'], reason: ['Irre. Reason'],
@@ -469,11 +471,11 @@ const TAX = /* 체계 v17 (2026-12-08, 현상·원인 항목은 v14와 같음): 
   }
   function tiles() {
     const n = R.length, filled = R.filter(r => r.o !== NA && r.c !== NA).length, loss = R.reduce((a, r) => a + r.usd, 0);
-    const unk = R.filter(r => r.cg === '원인 미상').length, bad = R.filter(r => r.o.startsWith('?') || r.c.startsWith('?')).length;
-    const top = (k, BY) => { const c = {}; R.forEach(r => { if (r[k] !== NA && !r[k].startsWith('?')) c[r[k]] = (c[r[k]] || 0) + 1; }); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return t ? [t[0], BY[t[0]] ? short(BY[t[0]].name) : '', t[1]] : ['-', '', 0]; };
+    const unk = R.filter(r => r.c === NM).length, bad = R.filter(r => r.o.startsWith('?') || r.c.startsWith('?')).length;
+    const top = (k, BY) => { const c = {}; R.forEach(r => { if (r[k] !== NA && r[k] !== NM && !r[k].startsWith('?')) c[r[k]] = (c[r[k]] || 0) + 1; }); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return t ? [t[0], BY[t[0]] ? short(BY[t[0]].name) : '', t[1]] : ['-', '', 0]; };
     const [to, toN, tn] = top('o', OBY), [tc, tcN, tcn] = top('c', CBY);
     const T = [['분석 건수', fmt(n), n === ALL.length ? '올린 파일 전체' : `올린 ${fmt(ALL.length)}건 중 필터 적용`], ['현상·원인 입력', n ? (filled / n * 100).toFixed(1) + '%' : '-', `${fmt(filled)}건 입력 · ${fmt(n - filled)}건 빈칸`],
-      ['실제 손실액(USD)', usd(loss), 'Actual Loss Amt 합계'], ['원인 미상(U) 비율', filled ? (unk / filled * 100).toFixed(1) + '%' : '-', `${fmt(unk)}건`],
+      ['실제 손실액(USD)', usd(loss), 'Actual Loss Amt 합계'], ['매칭불가 비율', filled ? (unk / filled * 100).toFixed(1) + '%' : '-', `${fmt(unk)}건`],
       ['가장 많은 현상', esc(to), `${esc(toN)} · ${fmt(tn)}건`], ['가장 많은 원인', esc(tc), `${esc(tcN)} · ${fmt(tcn)}건`]];
     const tr = R.filter(r => r.trv), tl = tr.reduce((a, r) => a + r.usd, 0);
     T.push(['반복 소액(Trivial)', n ? (tr.length / n * 100).toFixed(1) + '%' : '-', `${fmt(tr.length)}건 · ${usd(tl)}`]);
@@ -494,7 +496,7 @@ const TAX = /* 체계 v17 (2026-12-08, 현상·원인 항목은 v14와 같음): 
   function heat() {
     const presO = new Set(R.map(rk)), presC = new Set(R.map(ck));
     const oItems = g => g === XG ? ['미분류', BAD, NA].filter(c => presO.has(c)) : OCC.filter(o => o.group === g).map(o => o.code);
-    const cItems = g => g === XG ? ['미기재', BAD, NA].filter(c => presC.has(c)) : CAU.filter(c => c.group === g).map(c => c.code);
+    const cItems = g => g === XG ? [BAD, NA].filter(c => presC.has(c)) : g === NM ? [NM].filter(c => presC.has(c)) : CAU.filter(c => c.group === g).map(c => c.code);
     const oAllG = [...OG, ...(oItems(XG).length ? [XG] : [])], cAllG = [...CG, ...(cItems(XG).length ? [XG] : [])];
     const oGs = oAllG.filter(g => !S.onlyO || !S.openO.size || S.openO.has(g));
     const cGs = cAllG.filter(g => !S.onlyC || !S.openC.size || S.openC.has(g));
@@ -540,7 +542,7 @@ const TAX = /* 체계 v17 (2026-12-08, 현상·원인 항목은 v14와 같음): 
       else h += `<tr><th class="rh" title="${esc(OBY[d.k] ? d.k + ' ' + OBY[d.k].name : d.k)}">${esc(oLabel(d.k))}</th>`;
       COLS2.forEach((c, j) => {
         const k = d.k + '|' + c.k, o = cells[i][j];
-        if (d.leaf) { const st = step(o); CELL.set(k, o); h += !has(o) ? `<td class="c z"></td>` : `<td class="c${st >= 6 ? ' dk' : ''}${S.sel && S.sel.k === k ? ' sel' : ''}" data-k="${esc(k)}"${st >= 0 ? ` style="background:var(${RAMP[st]})"` : ''}>${txt(o)}</td>`; }
+        if (d.leaf) { const st = step(o); CELL.set(k, o); h += !has(o) ? `<td class="c z"></td>` : `<td class="c${st >= 7 ? ' dk' : ''}${S.sel && S.sel.k === k ? ' sel' : ''}" data-k="${esc(k)}"${st >= 0 ? ` style="background:var(${RAMP[st]})"` : ''}>${txt(o)}</td>`; }
         else h += td(k, o, 'sub');
       });
       h += td(d.k + '|*', rowT[i], 't') + '</tr>';
@@ -552,7 +554,7 @@ const TAX = /* 체계 v17 (2026-12-08, 현상·원인 항목은 v14와 같음): 
     $('#oT').textContent = [...OG, XG].every(g => S.openO.has(g)) ? '모두 접기' : '모두 펼치기';
     $('#cT').textContent = [...CG, XG].every(g => S.openC.has(g)) ? '모두 접기' : '모두 펼치기';
     $('#hmTitle').textContent = `현상 × 원인 (${B ? '건수 + 손실액 같이 보기' : S.metric === 'n' ? '건수' : '실제 손실액 USD'})`;
-    $('#hmLegend').innerHTML = `<span>적음</span><span class="ramp">${RAMP.map(v => `<i style="background:var(${v})"></i>`).join('')}</span><span>많음 (최대 ${B ? fmt(maxN) + '건 · ' + usd(maxU) : show(max)})</span>` + (B ? '<span>· 칸 색 = 건수와 손실액 중 더 높은 쪽 (각각 표의 최댓값 대비) · 굵은 글씨가 색을 정한 값 · 건수가 적어도 손실이 크면 진하게 보입니다</span>' : '') + `<span>· 칸 색은 값의 제곱근에 비례 · 펼친 대분류 줄은 소계 · 그 밖 = 미분류·미기재·미입력·읽지 못함</span>` + (hidden ? `<span>· 접어서 감춘 대분류 ${fmt(hidden)}건은 표에서 뺌</span>` : '');
+    $('#hmLegend').innerHTML = `<span>적음</span><span class="ramp">${RAMP.map(v => `<i style="background:var(${v})"></i>`).join('')}</span><span>많음 (최대 ${B ? fmt(maxN) + '건 · ' + usd(maxU) : show(max)})</span>` + (B ? '<span>· 칸 색 = 건수와 손실액 중 더 높은 쪽 (각각 표의 최댓값 대비) · 굵은 글씨가 색을 정한 값 · 건수가 적어도 손실이 크면 진하게 보입니다</span>' : '') + `<span>· 칸 색은 값의 제곱근에 비례 · 펼친 대분류 줄은 소계 · 그 밖 = 미분류·미입력·읽지 못함</span>` + (hidden ? `<span>· 접어서 감춘 대분류 ${fmt(hidden)}건은 표에서 뺌</span>` : '');
   }
   $('#hm').addEventListener('click', e => {
     const og = e.target.closest('[data-og]'), cg = e.target.closest('[data-cg]');
