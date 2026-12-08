@@ -145,9 +145,9 @@ details summary{cursor:pointer;font-weight:700}
       <span class="muted">고객사·직원 정보가 있어 암호화해 두었습니다. 암호를 넣으면 이 브라우저 안에서 풀리고, 암호는 어디로도 보내지 않습니다.</span>
       <input type="password" id="sPw" autocomplete="off" placeholder="파일 암호" aria-label="파일 암호">
       <div class="btns"><button type="submit" class="pri" data-act="view">샘플로 보기</button><button type="submit" data-act="save">샘플 원본 내려받기</button></div>
-      <span class="muted" style="font-size:13px">샘플 원본: 2026년 QMS 원본 3개(정시성 제외 8,951건)에 v15 현상·원인과 반복 소액 열(Repeat Group·Repeat Count·Trivial Y/N)을 넣은 파일</span>
-      <div class="btns"><button type="submit" data-act="xlsm">유형 체계 엑셀 v15 내려받기</button></div>
-      <span class="muted" style="font-size:13px">QMS_부적합유형_최종안_v15.xlsm (약 3.0MB, 2026-12-08 09:58): 현상 21 × 원인 36 체계, 현상×원인 표, AI 판정 규칙, 전체 리스트, 반복 소액(Trivial). 매크로가 있어 내려받은 뒤 파일 오른쪽 클릭 → 속성 → 차단 해제를 체크하고 여세요.</span>
+      <span class="muted" style="font-size:13px">샘플 원본: 2026년 QMS 원본 3개(정시성 제외 8,951건)에 v16 현상·원인과 반복 소액 열(Repeat Group·Repeat Count·Trivial Y/N)을 넣고, Irre. Detail의 양식 글은 지우고 빈 Detail은 Impact로 채운 파일(Detail Fix 열)</span>
+      <div class="btns"><button type="submit" data-act="xlsm">유형 체계 엑셀 v16 내려받기</button></div>
+      <span class="muted" style="font-size:13px">QMS_부적합유형_최종안_v16.xlsm (약 3.0MB, 2026-12-08 11:16): 현상 21 × 원인 36 체계, 현상×원인 표, AI 판정 규칙, 전체 리스트, 반복 소액(Trivial). 매크로가 있어 내려받은 뒤 파일 오른쪽 클릭 → 속성 → 차단 해제를 체크하고 여세요.</span>
     </form>
   </div>
 
@@ -200,7 +200,7 @@ details summary{cursor:pointer;font-weight:700}
         <h2 id="tTitle">반복 소액(Trivial) 묶음</h2>
         <span class="note">줄을 누르면 아래 목록에 그 묶음의 건이 나옵니다</span>
       </div>
-      <p class="note" style="margin:0 0 10px">같은 등록자(Registrant ID)·같은 Irre. Reason·같은 등록 국가에서 제목·내용이 거의 같은 건이 3건 이상이면 반복 묶음, 그중 실제 손실 USD 500 이하가 Trivial입니다. 묶음 번호는 QMS 부적합 유형 엑셀 v15와 같습니다.</p>
+      <p class="note" style="margin:0 0 10px">같은 등록자(Registrant ID)·같은 Irre. Reason·같은 등록 국가에서 제목·내용이 거의 같은 건이 3건 이상이면 반복 묶음, 그중 실제 손실 USD 500 이하가 Trivial입니다. Irre. Detail의 양식 글은 빼고, 빈 Detail은 Impact로 채워 비교합니다. 묶음 번호는 유형 체계 엑셀 v16과 같습니다. 대표 Irre. No.를 더블클릭하면 QMS 상세가 열립니다.</p>
       <div class="list" style="max-height:440px"><table id="trv" class="trv"></table></div>
     </div>
 
@@ -232,7 +232,7 @@ details summary{cursor:pointer;font-weight:700}
 </main>
 <div class="tip" id="tip"></div>
 <script>
-const TAX = /* 체계 v15 (2026-12-08, 현상·원인은 v14와 같음): 현상 21 × 원인 36 */{"occ":[{"code":"O1","name":"장기체화","group":"운영이슈"},{"code":"O2","name":"운송지연","group":"운영이슈"},{"code":"O3","name":"세관·행정·법률·규제 위반","group":"운영이슈"},{"code":"O4","name":"재고차이(창고·보관)","group":"운영이슈"},{"code":"O5","name":"오출고·오배송","group":"운영이슈"},{"code":"O6","name":"유휴비용(미사용 비용 지불)","group":"운영이슈"},{"code":"O7","name":"정산이슈(과청구·오청구·미청구)","group":"운영이슈"},{"code":"O8","name":"엠바고(선적거부)","group":"운영이슈"},{"code":"O9","name":"계약·서비스 기준 미준수","group":"운영이슈"},{"code":"O10","name":"서류 관리 이슈 (OBL 미회수, 분실 등)","group":"운영이슈"},{"code":"C1","name":"포장파손(포장손상,오염,개봉,수침)","group":"고객화물"},{"code":"C2","name":"제품파손(외관손상,오염,고장,변질,수침)","group":"고객화물"},{"code":"C3","name":"제품분실·도난·강도","group":"고객화물"},{"code":"C4","name":"온도이탈","group":"고객화물"},{"code":"C5","name":"봉인훼손,변경","group":"고객화물"},{"code":"F1","name":"시설 파손","group":"시설·장비"},{"code":"F2","name":"작업장비 파손·분실","group":"시설·장비"},{"code":"T1","name":"컨테이너 파손·분실","group":"운송장비"},{"code":"T2","name":"트레일러·샤시 파손·분실","group":"운송장비"},{"code":"T3","name":"차량 파손","group":"운송장비"},{"code":"H1","name":"인명사고","group":"인명사고"}],"cau":[{"code":"P1","name":"화물 취급 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P2","name":"작업 장비 조작 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P3","name":"피킹·검수·라벨 실수","group":"휴먼에러(당사·위탁운영)"},{"code":"P4","name":"정보·서류 오류","group":"휴먼에러(당사·위탁운영)"},{"code":"P5","name":"표준절차·지시 미준수","group":"휴먼에러(당사·위탁운영)"},{"code":"P6","name":"계약·운영 조건 불일치","group":"휴먼에러(당사·위탁운영)"},{"code":"P7","name":"계약·사전 검토 미흡","group":"휴먼에러(당사·위탁운영)"},{"code":"L1","name":"포장 불량","group":"포장·적재·화물"},{"code":"L2","name":"적재·고박 불량","group":"포장·적재·화물"},{"code":"L3","name":"화물 고유 결함(보냉제·패시브박스 결함)","group":"포장·적재·화물"},{"code":"E1","name":"운송장비 고장","group":"설비·시스템 결함"},{"code":"E2","name":"시설·작업환경 결함","group":"설비·시스템 결함"},{"code":"E3","name":"IT 시스템 오류","group":"설비·시스템 결함"},{"code":"N1","name":"결로·습기","group":"환경 요인"},{"code":"N2","name":"강우 노출","group":"환경 요인"},{"code":"N3","name":"외기 온도·해충·이물·타 화물 영향","group":"환경 요인"},{"code":"R1","name":"창고 부족","group":"운영 여건"},{"code":"R2","name":"선복부족","group":"운영 여건"},{"code":"R3","name":"항만·터미널·운송 혼잡(물량 증가, 장비 부족)","group":"운영 여건"},{"code":"R4","name":"일정 변경(기항 생략·Roll-over·환적 차질)","group":"운영 여건"},{"code":"R5","name":"인력 부족(연휴·휴무·미충원)","group":"운영 여건"},{"code":"X1","name":"세관·검역 검사","group":"외부 영향"},{"code":"X2","name":"화주·수하인 사정","group":"외부 영향"},{"code":"X3","name":"운송사·터미널 작업 실수","group":"외부 영향"},{"code":"S1","name":"도난","group":"보안"},{"code":"S2","name":"강도·하이재킹","group":"보안"},{"code":"S3","name":"사기·위조·해킹·고의 훼손","group":"보안"},{"code":"A1","name":"도로 교통사고","group":"사고"},{"code":"A2","name":"선박·항공기·철도 사고","group":"사고"},{"code":"A3","name":"항만·터미널 사고","group":"사고"},{"code":"A4","name":"창고 시설물 사고(랙붕괴·적치물 전도)","group":"사고"},{"code":"D1","name":"자연재해(홍수·태풍·지진)","group":"불가항력"},{"code":"D2","name":"전쟁·파업·폭동·사회 불안","group":"불가항력"},{"code":"U1","name":"원인 미상","group":"원인 미상"},{"code":"U2","name":"컨테이너 구멍·노후","group":"원인 미상"},{"code":"U3","name":"기타(확인요망)","group":"원인 미상"}],"ogroups":["운영이슈","고객화물","시설·장비","운송장비","인명사고"],"cgroups":["휴먼에러(당사·위탁운영)","포장·적재·화물","설비·시스템 결함","환경 요인","운영 여건","외부 영향","보안","사고","불가항력","원인 미상"]};
+const TAX = /* 체계 v16 (2026-12-08, 현상·원인 항목은 v14와 같음): 현상 21 × 원인 36 */{"occ":[{"code":"O1","name":"장기체화","group":"운영이슈"},{"code":"O2","name":"운송지연","group":"운영이슈"},{"code":"O3","name":"세관·행정·법률·규제 위반","group":"운영이슈"},{"code":"O4","name":"재고차이(창고·보관)","group":"운영이슈"},{"code":"O5","name":"오출고·오배송","group":"운영이슈"},{"code":"O6","name":"유휴비용(미사용 비용 지불)","group":"운영이슈"},{"code":"O7","name":"정산이슈(과청구·오청구·미청구)","group":"운영이슈"},{"code":"O8","name":"엠바고(선적거부)","group":"운영이슈"},{"code":"O9","name":"계약·서비스 기준 미준수","group":"운영이슈"},{"code":"O10","name":"서류 관리 이슈 (OBL 미회수, 분실 등)","group":"운영이슈"},{"code":"C1","name":"포장파손(포장손상,오염,개봉,수침)","group":"고객화물"},{"code":"C2","name":"제품파손(외관손상,오염,고장,변질,수침)","group":"고객화물"},{"code":"C3","name":"제품분실·도난·강도","group":"고객화물"},{"code":"C4","name":"온도이탈","group":"고객화물"},{"code":"C5","name":"봉인훼손,변경","group":"고객화물"},{"code":"F1","name":"시설 파손","group":"시설·장비"},{"code":"F2","name":"작업장비 파손·분실","group":"시설·장비"},{"code":"T1","name":"컨테이너 파손·분실","group":"운송장비"},{"code":"T2","name":"트레일러·샤시 파손·분실","group":"운송장비"},{"code":"T3","name":"차량 파손","group":"운송장비"},{"code":"H1","name":"인명사고","group":"인명사고"}],"cau":[{"code":"P1","name":"화물 취급 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P2","name":"작업 장비 조작 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P3","name":"피킹·검수·라벨 실수","group":"휴먼에러(당사·위탁운영)"},{"code":"P4","name":"정보·서류 오류","group":"휴먼에러(당사·위탁운영)"},{"code":"P5","name":"표준절차·지시 미준수","group":"휴먼에러(당사·위탁운영)"},{"code":"P6","name":"계약·운영 조건 불일치","group":"휴먼에러(당사·위탁운영)"},{"code":"P7","name":"계약·사전 검토 미흡","group":"휴먼에러(당사·위탁운영)"},{"code":"L1","name":"포장 불량","group":"포장·적재·화물"},{"code":"L2","name":"적재·고박 불량","group":"포장·적재·화물"},{"code":"L3","name":"화물 고유 결함(보냉제·패시브박스 결함)","group":"포장·적재·화물"},{"code":"E1","name":"운송장비 고장","group":"설비·시스템 결함"},{"code":"E2","name":"시설·작업환경 결함","group":"설비·시스템 결함"},{"code":"E3","name":"IT 시스템 오류","group":"설비·시스템 결함"},{"code":"N1","name":"결로·습기","group":"환경 요인"},{"code":"N2","name":"강우 노출","group":"환경 요인"},{"code":"N3","name":"외기 온도·해충·이물·타 화물 영향","group":"환경 요인"},{"code":"R1","name":"창고 부족","group":"운영 여건"},{"code":"R2","name":"선복부족","group":"운영 여건"},{"code":"R3","name":"항만·터미널·운송 혼잡(물량 증가, 장비 부족)","group":"운영 여건"},{"code":"R4","name":"일정 변경(기항 생략·Roll-over·환적 차질)","group":"운영 여건"},{"code":"R5","name":"인력 부족(연휴·휴무·미충원)","group":"운영 여건"},{"code":"X1","name":"세관·검역 검사","group":"외부 영향"},{"code":"X2","name":"화주·수하인 사정","group":"외부 영향"},{"code":"X3","name":"운송사·터미널 작업 실수","group":"외부 영향"},{"code":"S1","name":"도난","group":"보안"},{"code":"S2","name":"강도·하이재킹","group":"보안"},{"code":"S3","name":"사기·위조·해킹·고의 훼손","group":"보안"},{"code":"A1","name":"도로 교통사고","group":"사고"},{"code":"A2","name":"선박·항공기·철도 사고","group":"사고"},{"code":"A3","name":"항만·터미널 사고","group":"사고"},{"code":"A4","name":"창고 시설물 사고(랙붕괴·적치물 전도)","group":"사고"},{"code":"D1","name":"자연재해(홍수·태풍·지진)","group":"불가항력"},{"code":"D2","name":"전쟁·파업·폭동·사회 불안","group":"불가항력"},{"code":"U1","name":"원인 미상","group":"원인 미상"},{"code":"U2","name":"컨테이너 구멍·노후","group":"원인 미상"},{"code":"U3","name":"기타(확인요망)","group":"원인 미상"}],"ogroups":["운영이슈","고객화물","시설·장비","운송장비","인명사고"],"cgroups":["휴먼에러(당사·위탁운영)","포장·적재·화물","설비·시스템 결함","환경 요인","운영 여건","외부 영향","보안","사고","불가항력","원인 미상"]};
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -268,7 +268,19 @@ const TAX = /* 체계 v15 (2026-12-08, 현상·원인은 v14와 같음): 현상 
   // ---------- 파일 읽기 (Web Worker에서 SheetJS로, 필요한 열만 넘겨받음)
   const COLS = { no: ['Irre. No.'], date: ['Occurrence Date (Irre.)', 'Occurrence Date'], reg: ['Registration Date(Irre.)'], group: ['Irre. Group'], t1: ['Irre. Type 1'], t2: ['Irre. Type 2'], reason: ['Irre. Reason'],
     mode: ['Mode'], biz: ['Biz. Unit'], area: ['Place of occurrence Area'], nation: ['Registrant Nation'], resp: ['Resp. Group'], occ: ['Occurence', 'Occurrence'], cau: ['Cause'],
-    loss: ['Actual Loss Amt(USD)'], title: ['Irre. Title'], detail: ['Irre. Detail'], regid: ['Registrant ID'], trvFile: ['Trivial Y/N'], trgFile: ['Repeat Group'] };   // trv·trg File은 있으면 대조용
+    loss: ['Actual Loss Amt(USD)'], title: ['Irre. Title'], detail: ['Irre. Detail'], impact: ['Impact'], regid: ['Registrant ID'], trvFile: ['Trivial Y/N'], trgFile: ['Repeat Group'] };   // trv·trg File은 있으면 대조용
+  // Irre. Detail 정리 (작업/v7/detail_fix.py와 같은 규칙): 양식 안내 문장은 지우고, 비면 Impact로 채운다
+  const DETAIL_TPL = ['Provide a clear one-sentence summary of the irregularity.', 'Describe the full timeline of the case from occurrence to the present in chronological order.',
+    'Include specific details such as the date and time of occurrence, location, involved parties, and key issues.', 'Include actions taken and the corresponding interim results.',
+    'Focus on the expected impact of the irregularity, particularly in terms of lead time and quality.', '부적합 사항을 한 문장으로 명확하게 요약', '부적합 발생부터 현재까지의 진행 경과를 시간 순으로 작성',
+    '발생 일시, 장소, 관련자 및 주요 이슈를 포함하여 구체적으로 기술', '수행된 조치사항과 그에 따른 중간 결과를 포함하여 작성', '부적합으로 인해 예상되는 영향(납기, 품질 등)을 중심으로 작성'];
+  const esc_ = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const RT = new RegExp(DETAIL_TPL.map(t => t.split(/\s+/).map(esc_).join('\\s*')).join('|'), 'g');
+  const RH = /■\s*Overview|■\s*Progress\s*\(Incident Flow \+ Actions Taken \+ Interim Results\)|■\s*Progress|■\s*개요|■\s*경과\s*\(사건 흐름 \+ 조치사항 \+ 중간 결과\)|■\s*경과/g;
+  function fixDetail(d, imp) {
+    const c = String(d || '').trim().replace(RT, '').trim();
+    return c.replace(RH, '').replace(/\s+/g, '').length >= 3 ? c : String(imp || '').trim();
+  }
   const WORKER = `importScripts(${JSON.stringify(location.origin + '/lab/vendor/xlsx.full.min.js')});
   const COLS=${JSON.stringify(COLS)};
   onmessage=e=>{try{const{name,buf}=e.data;const wb=XLSX.read(buf,{type:'array',dense:true,cellDates:false,cellFormula:false,cellHTML:false,cellText:true});
@@ -278,7 +290,7 @@ const TAX = /* 체계 v15 (2026-12-08, 현상·원인은 v14와 같음): 현상 
   if(h<0)throw new Error('Irre. No. 열을 찾지 못했습니다');
   const hd=rows[h].map(norm);const ix={};const miss=[];
   for(const k in COLS){ix[k]=-1;for(const c of COLS[k]){const j=hd.indexOf(norm(c));if(j>=0){ix[k]=j;break}}if(ix[k]<0&&!/File$/.test(k))miss.push(COLS[k][0])}
-  const out=[];for(let i=h+1;i<rows.length;i++){const r=rows[i];if(!r||!r[ix.no])continue;const o={};for(const k in ix)o[k]=ix[k]<0?'':String(r[ix[k]]??'');o.detail=Array.from(o.detail).slice(0,600).join('');out.push(o)}
+  const out=[];for(let i=h+1;i<rows.length;i++){const r=rows[i];if(!r||!r[ix.no])continue;const o={};for(const k in ix)o[k]=ix[k]<0?'':String(r[ix[k]]??'');o.detail=o.detail.slice(0,4000);o.impact=o.impact.slice(0,400);out.push(o)}
   postMessage({name,rows:out,miss})}catch(err){postMessage({name:e.data.name,error:err.message})}}`;
   let worker;
   function readFile(file) {
@@ -306,6 +318,7 @@ const TAX = /* 체계 v15 (2026-12-08, 현상·원인은 v14와 같음): 현상 
       }
     } catch (e) { msg(e.message, 'bad'); return; }
     ALL = [...byNo.values()].map(r => {
+      r.detail = Array.from(fixDetail(r.detail, r.impact)).slice(0, 600).join('');
       const o = occCode(r.occ), c = cauCode(r.cau), l = parseFloat(String(r.loss).replace(/,/g, ''));
       return { ...r, o, c, og: oGroup(o), cg: cGroup(c), usd: isFinite(l) ? l : 0, ym: ymOf(r.date || r.reg) };
     });
@@ -344,7 +357,7 @@ const TAX = /* 체계 v15 (2026-12-08, 현상·원인은 v14와 같음): 현상 
     try {
       if (act === 'xlsm') {
         msg('엑셀 파일을 받아 푸는 중…');
-        const f = await unlock({ file: '/lab/files/qms-taxonomy.bin', name: 'QMS_부적합유형_최종안_v15.xlsm' }, pw);
+        const f = await unlock({ file: '/lab/files/qms-taxonomy.bin', name: 'QMS_부적합유형_최종안_v16.xlsm' }, pw);
         const url = URL.createObjectURL(new Blob([f], { type: 'application/vnd.ms-excel.sheet.macroEnabled.12' })), a = document.createElement('a');
         a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
         msg('유형 체계 엑셀을 내려받았습니다. 속성 → 차단 해제 후 여세요.', 'ok'); return;
@@ -611,9 +624,10 @@ const TAX = /* 체계 v15 (2026-12-08, 현상·원인은 v14와 같음): 현상 
     const items = [...g.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1));
     const nt = R.filter(r => r.trv).length;
     $('#tTitle').textContent = `반복 소액(Trivial) 묶음: ${fmt(items.length)}개 · Trivial ${fmt(nt)}건`;
-    $('#trv').innerHTML = `<thead><tr><th>묶음</th><th>건수</th><th>Trivial</th><th>등록 국가</th><th>Irre. Reason</th><th>주요 현상</th><th>주요 원인</th><th>손실 USD</th><th>발생 기간</th><th>대표 제목</th></tr></thead><tbody>` +
+    $('#trv').innerHTML = `<thead><tr><th>묶음</th><th>대표 Irre. No.</th><th>건수</th><th>Trivial</th><th>등록 국가</th><th>Irre. Reason</th><th>주요 현상</th><th>주요 원인</th><th>손실 USD</th><th>발생 기간</th><th>대표 제목</th></tr></thead><tbody>` +
       items.slice(0, 300).map(([id, rs]) => { const ms = rs.map(r => r.ym).filter(Boolean).sort();
-        return `<tr data-g="${esc(id)}" class="${S.sel && S.sel.k === 'trv|' + id ? 'sel' : ''}"><td class="no">${esc(id)}</td><td class="n">${fmt(rs.length)}</td><td class="n">${fmt(rs.filter(r => r.trv).length)}</td><td>${esc(rs[0].nation)}</td><td>${esc(rs[0].reason)}</td>
+        const rep = rs.reduce((m, r) => r.no < m ? r.no : m, rs[0].no);
+        return `<tr data-g="${esc(id)}" class="${S.sel && S.sel.k === 'trv|' + id ? 'sel' : ''}"><td class="no">${esc(id)}</td><td class="no irre${rep === HL ? ' hl' : ''}" data-no="${esc(rep)}" title="더블클릭하면 QMS 상세 화면을 엽니다">${esc(rep)}</td><td class="n">${fmt(rs.length)}</td><td class="n">${fmt(rs.filter(r => r.trv).length)}</td><td>${esc(rs[0].nation)}</td><td>${esc(rs[0].reason)}</td>
         <td class="cd">${esc(top(rs, r => oLabel(r.o)))}</td><td class="cd">${esc(top(rs, r => cLabel(r.c)))}</td><td class="n">${usd(rs.reduce((a, r) => a + r.usd, 0))}</td><td class="no">${esc(ms[0] || '')}${ms.length && ms[ms.length - 1] !== ms[0] ? ' ~ ' + esc(ms[ms.length - 1]) : ''}</td><td>${esc(rs[0].title.slice(0, 90))}</td></tr>`; }).join('') + '</tbody>';
   }
   $('#trv').addEventListener('click', e => { const tr = e.target.closest('tr[data-g]'); if (!tr) return; const id = tr.dataset.g; pick('trv|' + id, r => r.trg === id, `반복 묶음 ${id}`); trvTable(); });
@@ -673,7 +687,7 @@ const TAX = /* 체계 v15 (2026-12-08, 현상·원인은 v14와 같음): 현상 
   lt.addEventListener('change', () => { const v = lt.value.trim(); if (v && !okTpl(v)) { lt.value = localStorage.getItem('qmsDash.link') || ''; alert('https://로 시작하고 {no}가 들어간 주소를 넣으세요.'); return; } localStorage.setItem('qmsDash.link', v); });
   // 목록의 Irre. No. 더블클릭 → 새 탭으로 QMS 상세, 번호 노란색 (다른 번호를 누르면 앞 표시는 지움)
   let HL = '';
-  $('#list').addEventListener('dblclick', e => {
+  const openIrre = e => {
     const td = e.target.closest('td.irre'); if (!td) return;
     getSelection().removeAllRanges();
     let tpl = localStorage.getItem('qmsDash.link') || '';
@@ -683,9 +697,10 @@ const TAX = /* 체계 v15 (2026-12-08, 현상·원인은 v14와 같음): 현상 
       localStorage.setItem('qmsDash.link', v); lt.value = v; tpl = v;
     }
     HL = td.dataset.no;
-    $('#list').querySelectorAll('td.irre.hl').forEach(x => x.classList.remove('hl')); td.classList.add('hl');
+    document.querySelectorAll('td.irre.hl').forEach(x => x.classList.remove('hl')); td.classList.add('hl');
     window.open(tpl.replace('{no}', encodeURIComponent(HL)), '_blank', 'noopener');
-  });
+  };
+  $('#list').addEventListener('dblclick', openIrre); $('#trv').addEventListener('dblclick', openIrre);
 })();
 </script>
 </body>
