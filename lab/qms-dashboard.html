@@ -184,8 +184,8 @@ details summary{cursor:pointer;font-weight:700}
         <span class="note">칸을 누르면 아래 목록에 해당 건이 나옵니다 · <button id="csv">표 CSV 내려받기</button></span>
       </div>
       <div class="hm-tools">
-        <span><b>현상(행)</b> <button data-x="oT" id="oT">모두 접기</button> <label><input type="checkbox" id="oOnly">펼친 대분류만 보기</label></span>
-        <span><b>원인(열)</b> <button data-x="cT" id="cT">모두 접기</button> <label><input type="checkbox" id="cOnly">펼친 대분류만 보기</label></span>
+        <span><b>현상(행)</b> <button data-x="oT" id="oT">모두 펼치기</button> <label><input type="checkbox" id="oOnly">펼친 대분류만 보기</label></span>
+        <span><b>원인(열)</b> <button data-x="cT" id="cT">모두 펼치기</button> <label><input type="checkbox" id="cOnly">펼친 대분류만 보기</label></span>
         <span class="note">대분류 이름을 누르면 그 대분류만 항목으로 펼쳐집니다.</span>
       </div>
       <div class="hm-wrap"><table class="hm" id="hm"></table></div>
@@ -488,7 +488,7 @@ const TAX = /* 체계 v16 (2026-12-08, 현상·원인 항목은 v14와 같음): 
   const colLabel = k => k === '*' ? '전체 원인' : k.startsWith('G:') ? k.slice(2) : cLabel(k);
   const rowFn = k => k === '*' ? () => true : k.startsWith('G:') ? (g => r => rg(r) === g)(k.slice(2)) : r => rk(r) === k;
   const colFn = k => k === '*' ? () => true : k.startsWith('G:') ? (g => r => cgk(r) === g)(k.slice(2)) : r => ck(r) === k;
-  Object.assign(S, { openO: new Set([...OG, XG]), openC: new Set([...CG, XG]), onlyO: false, onlyC: false });   // 처음엔 모두 펼침
+  Object.assign(S, { openO: new Set(), openC: new Set(), onlyO: false, onlyC: false });   // 처음엔 모두 접힘, 버튼은 "모두 펼치기"
   let ROWS = [], COLS2 = [], CELL = new Map(), VIS = () => true;
 
   function heat() {
