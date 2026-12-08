@@ -12,16 +12,32 @@
 --s100:#cce3fd;--s150:#b6d5f8;--s200:#9dc8f7;--s250:#84b9f3;--s300:#6aabf1;--s400:#338ced;--s450:#257de0;--s500:#2370cd;--s550:#1b64be;--s600:#1757ac;--s650:#0f4a96;--s700:#0e3d7e;
 --c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--cx:#b9c0c7}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--f)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f)}
 .lab-bar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 16px;background:#fff8e1;border-bottom:1px solid #e9d9a6;font-size:13px;color:#5c4a12}
 .lab-bar a{color:var(--blue);font-weight:700;text-decoration:none}
-.wrap{max-width:1360px;margin:0 auto;padding:20px 16px 56px;display:grid;gap:14px}
-h1{margin:0;font-size:21px}
-h2{margin:0 0 8px;font-size:15px}
+.wrap{max-width:1400px;margin:0 auto;padding:24px 20px 64px;display:grid;gap:16px}
+h1{margin:0 0 4px;font-size:25px;letter-spacing:-.01em}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.top .muted{max-width:760px}
+.status{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+.chip b{color:var(--blue)}
+.msg:empty{display:none}
+.start{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+@media (max-width:860px){.start{grid-template-columns:1fr}}
+.sample{display:grid;gap:10px;align-content:center}
+.sample input{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:6px}
+.sample .btns{display:flex;gap:8px;flex-wrap:wrap}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+button.pri:hover{background:#1a53a8}
+button:hover{border-color:#9aa6b2}
+button:disabled{opacity:.55;cursor:wait}
+h2{margin:0 0 10px;font-size:17px}
 .muted{color:var(--muted)}
 p{margin:0}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
-.drop{display:grid;gap:8px;place-items:center;text-align:center;padding:22px;border:2px dashed #aab6c2;border-radius:8px;background:#f8fafc;cursor:pointer}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.drop{display:grid;gap:8px;place-items:center;align-content:center;text-align:center;min-height:210px;padding:24px;border:2px dashed #aab6c2;background:#f8fafc;cursor:pointer;box-shadow:none}
+.drop:hover{border-color:var(--blue)}
 .drop.over{border-color:var(--blue);background:#eef5ff}
 .drop b{font-size:15px}
 button,select,input{font:inherit}
@@ -29,54 +45,69 @@ button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius
 button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
-.filters label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
-.filters select,.filters input[type=month]{min-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.filters label{display:grid;gap:2px;font-size:13px;color:var(--muted)}
+.filters select,.filters input[type=month]{min-height:36px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);max-width:220px}
 .seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg button+button{margin-left:-1px}
 .groups{display:flex;gap:10px;align-items:center;min-height:34px;color:var(--ink);font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.tile{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
-.tile .k{font-size:12px;color:var(--muted)}
-.tile .v{font-size:24px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
-.tile .s{font-size:12px;color:var(--muted)}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,24,40,.04);min-width:0}
+.tile:first-child{border-top:3px solid var(--blue)}
+.tile .k{font-size:13px;color:var(--muted)}
+.tile .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:26px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.tile .s{font-size:13px;color:var(--muted)}
 .wrap>*,#app>*,.split>*{min-width:0}
 .hm-wrap{overflow:auto;max-height:78vh}
+table.hm{width:100%}
 table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
-.hm th,.hm td{border-right:2px solid #fff;border-bottom:2px solid #fff;padding:0;font-size:12px}
-.hm thead th{position:sticky;top:0;z-index:2;background:#fff;color:var(--muted);font-weight:700;vertical-align:bottom;padding:4px 4px 6px;min-width:58px;max-width:90px;line-height:1.25}
-.hm thead th.rh{left:0;z-index:3;text-align:left}
-.hm th.rh{position:sticky;left:0;z-index:1;background:#fff;text-align:left;font-weight:400;padding:4px 10px 4px 4px;white-space:nowrap;min-width:230px;max-width:300px;overflow:hidden;text-overflow:ellipsis}
-.hm tr.grp th.rh{font-weight:800;color:var(--ink);padding-top:10px}
-.hm td.c{height:28px;text-align:right;padding:0 6px;cursor:pointer;color:var(--ink)}
-.hm td.c.dk{color:#fff}
-.hm td.c.z{color:#b7bec6;cursor:default}
-.hm td.c:hover:not(.z),.hm td.c.sel{outline:2px solid var(--ink);outline-offset:-2px}
-.hm td.t,.hm th.t{background:#f3f5f7;font-weight:800;text-align:right;padding:0 6px}
+.hm th,.hm td{border-right:2px solid #fff;border-bottom:2px solid #fff;padding:0;font-size:14px}
+.hm thead th{position:sticky;top:0;z-index:2;background:#fff;color:var(--ink);font-weight:700;vertical-align:bottom;padding:6px 6px 8px;min-width:66px;max-width:112px;line-height:1.3;word-break:keep-all;font-size:13px}
+.hm thead th .nm{display:block;font-weight:400;color:var(--muted)}
+.hm thead th.cg{background:#f1f3f5;cursor:pointer;text-align:center;vertical-align:middle;box-shadow:inset 0 3px 0 #c9d1d9}
+.hm thead th.cg:hover{background:#e6eaee}
+.hm thead th.cg.open{background:#fff;color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+.hm thead th.rh{left:0;z-index:3;text-align:left;vertical-align:bottom}
+.hm th.rh{position:sticky;left:0;z-index:1;background:#fff;text-align:left;font-weight:400;padding:6px 12px 6px 30px;width:240px;min-width:210px;max-width:300px;line-height:1.35}
+.hm tr.grp th.rh{font-weight:800;padding-left:10px;background:#f1f3f5;cursor:pointer;box-shadow:inset 3px 0 0 #c9d1d9}
+.hm tr.grp th.rh:hover{background:#e6eaee}
+.hm tr.grp.open th.rh{background:#fff;color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.hm .chev{display:inline-block;width:16px;color:var(--blue);font-weight:800}
+.hm td.c{height:36px;text-align:right;padding:0 8px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.hm td.c.dk{color:#fff;font-weight:700}
+.hm td.c.z{color:#c5ccd3;cursor:default}
+.hm td.c.sub{background:#f3f6f9;font-weight:800}
+.hm td.c:hover:not(.z),.hm td.c.sel{outline:3px solid var(--ink);outline-offset:-3px}
+.hm td.t,.hm th.t{background:#eef1f4;font-weight:800;text-align:right;padding:0 8px}
 .hm tfoot td,.hm tfoot th{border-top:2px solid var(--ink)}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12px;color:var(--muted);margin:8px 0 0}
+.hm-tools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:10px;font-size:13px}
+.hm-tools b{margin-right:4px}
+.hm-tools label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 0}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 .ramp{display:inline-flex;gap:2px}.ramp i{margin:0}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:980px){.split{grid-template-columns:1fr}}
 .bars{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:150px 1fr 92px;gap:8px;align-items:center;cursor:pointer;font-size:12px}
+.bar{display:grid;grid-template-columns:minmax(120px,220px) 1fr 110px;gap:10px;align-items:center;cursor:pointer;font-size:14px}
 .bar:hover .lbl{text-decoration:underline}
 .bar .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar .trk{height:16px;background:var(--grid);border-radius:0 4px 4px 0}
+.bar .trk{height:20px;background:var(--grid);border-radius:0 4px 4px 0}
 .bar .fill{height:100%;background:var(--c1);border-radius:0 4px 4px 0}
 .bar .num{text-align:right;font-variant-numeric:tabular-nums}
 .bar.sel .lbl{font-weight:800}
 svg text{font-family:var(--f)}
-.tip{position:fixed;z-index:20;pointer-events:none;background:#191919;color:#fff;padding:7px 9px;border-radius:6px;font-size:12px;line-height:1.45;max-width:340px;display:none}
+.tip{position:fixed;z-index:20;pointer-events:none;background:#191919;color:#fff;padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.45;max-width:340px;display:none}
 .list{overflow:auto;max-height:520px}
 .list table{width:100%}
-.list th,.list td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top;font-size:12px}
+.list th,.list td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top;font-size:13px}
 .list thead th{position:sticky;top:0;background:#f3f5f7;z-index:1}
 .list td.n{text-align:right;white-space:nowrap}
 .list td.no{white-space:nowrap}
+.list td.cd{min-width:120px;max-width:170px}
+.list td:last-child{min-width:280px}
 .list a{color:var(--blue)}
 .row-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}
 .row-head h2{margin:0}
-.note{font-size:12px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
 .msg{min-height:1.4em}.msg.bad{color:#9a2f22}.msg.ok{color:#1a6648}
 .hide{display:none!important}
 details summary{cursor:pointer;font-weight:700}
@@ -86,24 +117,29 @@ details summary{cursor:pointer;font-weight:700}
 <body>
 <div class="lab-bar"><a href="/">← Logistics Library</a><span>관리자 전용 · 작업 중</span></div>
 <main class="wrap">
-  <div>
-    <h1>QMS 현상×원인 대시보드</h1>
-    <p class="muted">QMS에서 내려받은 원본 엑셀(전체 열)을 올리면 Occurence·Cause 열의 현상·원인 코드를 읽어 교차 분석합니다. 파일은 이 브라우저 안에서만 읽고 서버로 보내지 않습니다.</p>
+  <header class="top">
+    <div>
+      <h1>QMS 현상×원인 대시보드</h1>
+      <p class="muted">QMS 원본 엑셀(전체 열)의 Occurence·Cause 코드를 읽어 현상과 원인을 교차 분석합니다. 파일은 이 브라우저 안에서만 읽고 서버로 보내지 않습니다.</p>
+    </div>
+    <div class="status hide" id="status"><span class="chip" id="chip"></span><button id="again">다른 파일 올리기</button></div>
+  </header>
+  <p class="msg" id="msg"></p>
+
+  <div class="start" id="start">
+    <label class="card drop" id="drop">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>
+      <b>원본 엑셀 파일을 끌어다 놓거나 눌러서 고르세요</b>
+      <span class="muted">QMS 기간별 내려받기 여러 개를 한 번에 올려도 됩니다. 같은 Irre. No.는 한 번만 셉니다.</span>
+      <input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv" multiple class="hide">
+    </label>
+    <form class="card sample" id="sample">
+      <b>샘플 데이터로 먼저 보기</b>
+      <span class="muted">2026년 원본 3개(정시성 제외 8,951건)에 v14 기준 현상·원인을 넣은 파일입니다. 고객사·직원 정보가 있어 암호화해 두었습니다. 암호는 QMS 신규 유형 페이지와 같습니다.</span>
+      <input type="password" id="sPw" autocomplete="off" placeholder="파일 암호" aria-label="샘플 파일 암호">
+      <div class="btns"><button type="submit" class="pri" data-act="view">샘플로 보기</button><button type="submit" data-act="save">샘플 파일 내려받기</button></div>
+    </form>
   </div>
-
-  <label class="card drop" id="drop">
-    <b>원본 엑셀 파일을 끌어다 놓거나 눌러서 고르세요</b>
-    <span class="muted">여러 파일 가능(기간별 내려받기 3개 등). 같은 Irre. No.는 한 번만 셉니다.</span>
-    <input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv" multiple class="hide">
-    <span class="msg" id="msg"></span>
-  </label>
-
-  <form class="card" id="sample" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center">
-    <span style="flex:1 1 320px"><b>샘플 데이터</b> <span class="muted">2026년 원본 3개(기간별)에 v14 기준 현상·원인을 넣은 파일입니다. 고객사·직원 정보가 있어 암호화해 두었습니다(QMS 신규 유형 페이지와 같은 암호).</span></span>
-    <input type="password" id="sPw" autocomplete="off" placeholder="파일 암호" aria-label="샘플 파일 암호" style="min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:6px;flex:0 1 180px">
-    <button type="submit" data-act="view">샘플로 보기</button>
-    <button type="submit" data-act="save">샘플 파일 내려받기</button>
-  </form>
 
   <section id="app" class="hide" style="display:grid;gap:14px">
     <div class="card filters" id="filters">
@@ -116,7 +152,6 @@ details summary{cursor:pointer;font-weight:700}
       <label>등록 국가<select id="fNation"></select></label>
       <label>귀책(Resp. Group)<select id="fResp"></select></label>
       <label>값<span class="seg" id="fMetric"><button data-v="n" class="on">건수</button><button data-v="usd">손실액(USD)</button></span></label>
-      <label>원인 축<span class="seg" id="fAxis"><button data-v="g" class="on">대분류</button><button data-v="i">항목</button></span></label>
       <button id="reset">필터 초기화</button>
     </div>
 
@@ -127,13 +162,18 @@ details summary{cursor:pointer;font-weight:700}
         <h2 id="hmTitle">현상 × 원인</h2>
         <span class="note">칸을 누르면 아래 목록에 해당 건이 나옵니다 · <button id="csv">표 CSV 내려받기</button></span>
       </div>
+      <div class="hm-tools">
+        <span><b>현상(행)</b> <button data-x="oAll">모두 펼치기</button> <button data-x="oNone">모두 접기</button> <label><input type="checkbox" id="oOnly">펼친 대분류만 보기</label></span>
+        <span><b>원인(열)</b> <button data-x="cAll">모두 펼치기</button> <button data-x="cNone">모두 접기</button> <label><input type="checkbox" id="cOnly">펼친 대분류만 보기</label></span>
+        <span class="note">대분류 이름을 누르면 그 대분류만 항목으로 펼쳐집니다.</span>
+      </div>
       <div class="hm-wrap"><table class="hm" id="hm"></table></div>
       <div class="legend" id="hmLegend"></div>
     </div>
 
     <div class="split">
       <div class="card">
-        <h2 id="cbTitle">원인 대분류별</h2>
+        <div class="row-head"><h2 id="cbTitle">원인 대분류별</h2><span class="seg" id="fAxis"><button data-v="g" class="on">대분류</button><button data-v="i">항목</button></span></div>
         <div class="bars" id="cbars"></div>
       </div>
       <div class="card">
@@ -248,9 +288,13 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
       const o = occCode(r.occ), c = cauCode(r.cau), l = parseFloat(String(r.loss).replace(/,/g, ''));
       return { ...r, o, c, og: oGroup(o), cg: cGroup(c), usd: isFinite(l) ? l : 0, ym: (r.date || r.reg || '').slice(0, 7) };
     });
-    msg(`${files.length}개 파일, ${fmt(ALL.length)}건을 읽었습니다.` + (warn.length ? ' ' + warn.join(' / ') : ''), warn.length ? 'bad' : 'ok');
+    msg(warn.join(' / '), 'bad');
+    const ms = ALL.map(r => r.ym).filter(Boolean).sort();
+    $('#chip').innerHTML = `파일 <b>${files.length}</b>개 · <b>${fmt(ALL.length)}</b>건 · 발생 ${ms[0] || '-'} ~ ${ms[ms.length - 1] || '-'}`;
+    $('#start').classList.add('hide'); $('#status').classList.remove('hide');
     initFilters(); $('#app').classList.remove('hide'); render();
   }
+  $('#again').addEventListener('click', () => { $('#start').classList.toggle('hide'); });
   const drop = $('#drop');
   $('#file').addEventListener('change', e => load(e.target.files));
   ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
@@ -326,7 +370,7 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
   const show = v => S.metric === 'n' ? fmt(v) : (v ? usd(v) : '0');
   const oLabel = c => OBY[c] ? `${c} ${short(OBY[c].name)}` : (c.startsWith('?') ? BAD : c);
   const cLabel = c => CBY[c] ? `${c} ${short(CBY[c].name)}` : (c.startsWith('?') ? BAD : c);
-  let R = [], cols = [], rowsDef = [], cellMap = new Map();
+  let R = [];
 
   function render() {
     R = rows();
@@ -335,55 +379,95 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
   function tiles() {
     const n = R.length, filled = R.filter(r => r.o !== NA && r.c !== NA).length, loss = R.reduce((a, r) => a + r.usd, 0);
     const unk = R.filter(r => r.cg === '원인 미상').length, bad = R.filter(r => r.o.startsWith('?') || r.c.startsWith('?')).length;
-    const top = (k, lab) => { const c = {}; R.forEach(r => { if (r[k] !== NA && !r[k].startsWith('?')) c[r[k]] = (c[r[k]] || 0) + 1; }); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return t ? [lab(t[0]), t[1]] : ['-', 0]; };
-    const [to, tn] = top('o', oLabel), [tc, tcn] = top('c', cLabel);
-    const T = [['분석 건수', fmt(n), `전체 ${fmt(ALL.length)}건 중 필터 적용`], ['현상·원인 입력', n ? (filled / n * 100).toFixed(1) + '%' : '-', `${fmt(filled)}건 입력 · ${fmt(n - filled)}건 빈칸`],
-      ['실제 손실액(USD)', usd(loss), 'Actual Loss Amt(USD) 합계'], ['원인 미상(U) 비율', filled ? (unk / filled * 100).toFixed(1) + '%' : '-', `${fmt(unk)}건`],
-      ['가장 많은 현상', esc(to), `${fmt(tn)}건`], ['가장 많은 원인', esc(tc), `${fmt(tcn)}건`]];
+    const top = (k, BY) => { const c = {}; R.forEach(r => { if (r[k] !== NA && !r[k].startsWith('?')) c[r[k]] = (c[r[k]] || 0) + 1; }); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return t ? [t[0], BY[t[0]] ? short(BY[t[0]].name) : '', t[1]] : ['-', '', 0]; };
+    const [to, toN, tn] = top('o', OBY), [tc, tcN, tcn] = top('c', CBY);
+    const T = [['분석 건수', fmt(n), n === ALL.length ? '올린 파일 전체' : `올린 ${fmt(ALL.length)}건 중 필터 적용`], ['현상·원인 입력', n ? (filled / n * 100).toFixed(1) + '%' : '-', `${fmt(filled)}건 입력 · ${fmt(n - filled)}건 빈칸`],
+      ['실제 손실액(USD)', usd(loss), 'Actual Loss Amt 합계'], ['원인 미상(U) 비율', filled ? (unk / filled * 100).toFixed(1) + '%' : '-', `${fmt(unk)}건`],
+      ['가장 많은 현상', esc(to), `${esc(toN)} · ${fmt(tn)}건`], ['가장 많은 원인', esc(tc), `${esc(tcN)} · ${fmt(tcn)}건`]];
     if (bad) T.push(['코드로 읽지 못함', fmt(bad), '아래 목록 확인']);
-    $('#tiles').innerHTML = T.map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v" style="${String(v).length > 10 ? 'font-size:16px' : ''}">${v}</div><div class="s">${s}</div></div>`).join('');
+    $('#tiles').innerHTML = T.map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v" title="${v}" style="${String(v).length > 8 ? 'font-size:19px;line-height:1.68' : ''}">${v}</div><div class="s">${s}</div></div>`).join('');
   }
+  // 표: 현상(행)·원인(열)을 대분류로 접어 두고, 대분류를 누르면 그 대분류만 항목으로 펼친다
+  const XG = '그 밖';
+  const rk = r => r.o.startsWith('?') ? BAD : r.o, ck = r => r.c.startsWith('?') ? BAD : r.c;
+  const rg = r => OG.includes(r.og) ? r.og : XG, cgk = r => CG.includes(r.cg) ? r.cg : XG;
+  const rowLabel = k => k === '*' ? '전체 현상' : k.startsWith('G:') ? k.slice(2) : oLabel(k);
+  const colLabel = k => k === '*' ? '전체 원인' : k.startsWith('G:') ? k.slice(2) : cLabel(k);
+  const rowFn = k => k === '*' ? () => true : k.startsWith('G:') ? (g => r => rg(r) === g)(k.slice(2)) : r => rk(r) === k;
+  const colFn = k => k === '*' ? () => true : k.startsWith('G:') ? (g => r => cgk(r) === g)(k.slice(2)) : r => ck(r) === k;
+  Object.assign(S, { openO: new Set(), openC: new Set(), onlyO: false, onlyC: false });
+  let ROWS = [], COLS2 = [], CELL = new Map(), VIS = () => true;
+
   function heat() {
-    const g = S.axis === 'g';
-    const ck = r => g ? r.cg : (r.c.startsWith('?') ? BAD : r.c);
-    const present = new Set(R.map(ck));
-    cols = g ? [...CG, '미기재', BAD, NA].filter(c => CG.includes(c) || present.has(c)) : [...CAU.map(c => c.code), '미기재', BAD, NA].filter(c => CBY[c] || present.has(c));
-    const ok = r => r.o.startsWith('?') ? BAD : r.o;
-    const presentO = new Set(R.map(ok));
-    rowsDef = [];
-    for (const grp of OG) { rowsDef.push({ grp }); OCC.filter(o => o.group === grp).forEach(o => rowsDef.push({ code: o.code })); }
-    const extra = ['미분류', BAD, NA].filter(c => presentO.has(c)); if (extra.length) { rowsDef.push({ grp: '그 밖' }); extra.forEach(c => rowsDef.push({ code: c })); }
-    cellMap = new Map();
-    for (const r of R) { const k = ok(r) + '|' + ck(r); (cellMap.get(k) || cellMap.set(k, []).get(k)).push(r); }
-    let max = 0; const cv = new Map();
-    for (const [k, rs] of cellMap) { const v = val(rs); cv.set(k, v); if (v > max) max = v; }
-    const step = v => { if (!v || !max) return -1; const t = Math.sqrt(v / max); return Math.min(RAMP.length - 1, Math.floor(t * RAMP.length)); };
-    const head = c => g ? esc(c) : (CBY[c] ? `${c}<br><span style="font-weight:400">${esc(short(CBY[c].name))}</span>` : esc(c));
-    const ctitle = c => g ? c : cLabel(c);
-    let h = `<thead><tr><th class="rh">현상 ↓ · 원인${g ? ' 대분류' : ' 항목'} →</th>${cols.map(c => `<th title="${esc(ctitle(c))}">${head(c)}</th>`).join('')}<th class="t">합계</th></tr></thead><tbody>`;
-    const colTot = cols.map(() => 0); let all = 0;
-    for (const d of rowsDef) {
-      if (d.grp) { h += `<tr class="grp"><th class="rh" colspan="${cols.length + 2}">${esc(d.grp)}</th></tr>`; continue; }
-      let rt = []; h += `<tr><th class="rh" title="${esc(OBY[d.code] ? d.code + ' ' + OBY[d.code].name : d.code)}">${esc(oLabel(d.code))}</th>`;
-      cols.forEach((c, i) => {
-        const k = d.code + '|' + c, v = cv.get(k) || 0, s = step(v);
-        if (cellMap.get(k)) rt.push(...cellMap.get(k));
-        colTot[i] += v;
-        h += s < 0 ? `<td class="c z">·</td>` : `<td class="c${s >= 6 ? ' dk' : ''}${S.sel && S.sel.k === k ? ' sel' : ''}" data-k="${esc(k)}" style="background:var(${RAMP[s]})">${show(v)}</td>`;
-      });
-      const tv = val(rt); all += tv;
-      h += `<td class="t c${tv ? '' : ' z'}" data-k="${esc(d.code)}|*">${tv ? show(tv) : '·'}</td></tr>`;
+    const presO = new Set(R.map(rk)), presC = new Set(R.map(ck));
+    const oItems = g => g === XG ? ['미분류', BAD, NA].filter(c => presO.has(c)) : OCC.filter(o => o.group === g).map(o => o.code);
+    const cItems = g => g === XG ? ['미기재', BAD, NA].filter(c => presC.has(c)) : CAU.filter(c => c.group === g).map(c => c.code);
+    const oAllG = [...OG, ...(oItems(XG).length ? [XG] : [])], cAllG = [...CG, ...(cItems(XG).length ? [XG] : [])];
+    const oGs = oAllG.filter(g => !S.onlyO || !S.openO.size || S.openO.has(g));
+    const cGs = cAllG.filter(g => !S.onlyC || !S.openC.size || S.openC.has(g));
+    const oSet = new Set(oGs), cSet = new Set(cGs);
+    VIS = r => oSet.has(rg(r)) && cSet.has(cgk(r));
+    ROWS = []; COLS2 = [];
+    for (const g of oGs) { const open = S.openO.has(g); ROWS.push({ k: 'G:' + g, g, grp: true, open, leaf: !open }); if (open) oItems(g).forEach(c => ROWS.push({ k: c, g, leaf: true })); }
+    for (const g of cGs) { if (S.openC.has(g)) cItems(g).forEach(c => COLS2.push({ k: c, g })); else COLS2.push({ k: 'G:' + g, g, grp: true }); }
+    const ri = new Map(ROWS.map((d, i) => [d.k, i])), ci = new Map(COLS2.map((d, i) => [d.k, i]));
+    const cells = ROWS.map(() => COLS2.map(() => ({ n: 0, u: 0 }))), add = (o, r) => { o.n++; o.u += r.usd; };
+    const rowT = ROWS.map(() => ({ n: 0, u: 0 })), colT = COLS2.map(() => ({ n: 0, u: 0 })), all = { n: 0, u: 0 };
+    let hidden = 0;
+    for (const r of R) {
+      if (!VIS(r)) { hidden++; continue; }
+      const g = rg(r), g2 = cgk(r), oOpen = S.openO.has(g);
+      const i = ri.get(oOpen ? rk(r) : 'G:' + g), j = ci.get(S.openC.has(g2) ? ck(r) : 'G:' + g2);
+      if (i === undefined || j === undefined) continue;
+      add(cells[i][j], r); add(rowT[i], r); add(colT[j], r); add(all, r);
+      if (oOpen) { const si = ri.get('G:' + g); add(cells[si][j], r); add(rowT[si], r); }
     }
-    h += `</tbody><tfoot><tr><th class="rh">합계</th>${colTot.map((v, i) => `<td class="t c${v ? '' : ' z'}" data-k="*|${esc(cols[i])}">${v ? show(v) : '·'}</td>`).join('')}<td class="t">${show(all)}</td></tr></tfoot>`;
+    const V = o => S.metric === 'n' ? o.n : o.u;
+    let max = 0; ROWS.forEach((d, i) => { if (d.leaf) cells[i].forEach(c => { if (V(c) > max) max = V(c); }); });
+    const step = v => { if (!v || !max) return -1; return Math.min(RAMP.length - 1, Math.floor(Math.sqrt(v / max) * RAMP.length)); };
+    CELL = new Map();
+    const td = (k, o, cls) => { CELL.set(k, o); const v = V(o); return v ? `<td class="c ${cls}${S.sel && S.sel.k === k ? ' sel' : ''}" data-k="${esc(k)}">${show(v)}</td>` : `<td class="c z ${cls}"></td>`; };
+    const anyOpenC = cGs.some(g => S.openC.has(g));
+    let h = `<thead><tr><th class="rh"${anyOpenC ? ' rowspan="2"' : ''}>현상 ↓ &nbsp;·&nbsp; 원인 →</th>`;
+    for (const g of cGs) {
+      const open = S.openC.has(g), n = open ? cItems(g).length : 1;
+      h += `<th class="cg${open ? ' open' : ''}" data-cg="${esc(g)}"${open ? ` colspan="${n}"` : (anyOpenC ? ' rowspan="2"' : '')} title="${open ? '눌러서 접기' : '눌러서 항목 펼치기'}"><span class="chev">${open ? '▾' : '▸'}</span>${esc(g)}</th>`;
+    }
+    h += `<th class="t"${anyOpenC ? ' rowspan="2"' : ''}>합계</th></tr>`;
+    if (anyOpenC) h += '<tr class="h2">' + COLS2.filter(c => !c.grp).map(c => `<th title="${esc(cLabel(c.k))}">${CBY[c.k] ? `${c.k}<span class="nm">${esc(short(CBY[c.k].name))}</span>` : esc(c.k)}</th>`).join('') + '</tr>';
+    h += '</thead><tbody>';
+    ROWS.forEach((d, i) => {
+      if (d.grp) h += `<tr class="grp${d.open ? ' open' : ''}"><th class="rh" data-og="${esc(d.g)}" title="${d.open ? '눌러서 접기' : '눌러서 항목 펼치기'}"><span class="chev">${d.open ? '▾' : '▸'}</span>${esc(d.g)}</th>`;
+      else h += `<tr><th class="rh" title="${esc(OBY[d.k] ? d.k + ' ' + OBY[d.k].name : d.k)}">${esc(oLabel(d.k))}</th>`;
+      COLS2.forEach((c, j) => {
+        const k = d.k + '|' + c.k, o = cells[i][j];
+        if (d.leaf) { const st = step(V(o)); CELL.set(k, o); h += st < 0 ? `<td class="c z"></td>` : `<td class="c${st >= 6 ? ' dk' : ''}${S.sel && S.sel.k === k ? ' sel' : ''}" data-k="${esc(k)}" style="background:var(${RAMP[st]})">${show(V(o))}</td>`; }
+        else h += td(k, o, 'sub');
+      });
+      h += td(d.k + '|*', rowT[i], 't') + '</tr>';
+    });
+    h += `</tbody><tfoot><tr><th class="rh">합계</th>${COLS2.map((c, j) => td('*|' + c.k, colT[j], 't')).join('')}${td('*|*', all, 't')}</tr></tfoot>`;
     $('#hm').innerHTML = h;
-    $('#hmTitle').textContent = `현상 × 원인${g ? ' 대분류' : ' 항목'} (${S.metric === 'n' ? '건수' : '실제 손실액 USD'})`;
-    $('#hmLegend').innerHTML = `<span>적음</span><span class="ramp">${RAMP.map(v => `<i style="background:var(${v})"></i>`).join('')}</span><span>많음 (최대 ${show(max)})</span><span>· 칸 색은 값의 제곱근 비례</span>`;
+    const r1 = $('#hm thead tr'); if (anyOpenC) $('#hm thead tr.h2').querySelectorAll('th').forEach(t => t.style.top = r1.offsetHeight + 'px');
+    $('#oOnly').checked = S.onlyO; $('#cOnly').checked = S.onlyC;
+    $('#hmTitle').textContent = `현상 × 원인 (${S.metric === 'n' ? '건수' : '실제 손실액 USD'})`;
+    $('#hmLegend').innerHTML = `<span>적음</span><span class="ramp">${RAMP.map(v => `<i style="background:var(${v})"></i>`).join('')}</span><span>많음 (최대 ${show(max)})</span><span>· 칸 색은 값의 제곱근에 비례 · 펼친 대분류 줄은 소계 · 그 밖 = 미분류·미기재·미입력·읽지 못함</span>` + (hidden ? `<span>· 접어서 감춘 대분류 ${fmt(hidden)}건은 표에서 뺌</span>` : '');
   }
   $('#hm').addEventListener('click', e => {
-    const td = e.target.closest('td.c[data-k]'); if (!td || td.classList.contains('z')) return;
-    const [o, c] = td.dataset.k.split('|'); pick(td.dataset.k, r => (o === '*' || (r.o.startsWith('?') ? BAD : r.o) === o) && (c === '*' || (S.axis === 'g' ? r.cg : (r.c.startsWith('?') ? BAD : r.c)) === c),
-      `${o === '*' ? '전체 현상' : oLabel(o)} × ${c === '*' ? '전체 원인' : (S.axis === 'g' ? c : cLabel(c))}`);
+    const og = e.target.closest('[data-og]'), cg = e.target.closest('[data-cg]');
+    if (og || cg) { const set = og ? S.openO : S.openC, g = (og || cg).dataset[og ? 'og' : 'cg']; set.has(g) ? set.delete(g) : set.add(g); S.sel = null; heat(); list(); return; }
+    const td = e.target.closest('td.c[data-k]'); if (!td) return;
+    const [o, c] = td.dataset.k.split('|'), fo = rowFn(o), fc = colFn(c), vis = VIS;
+    pick(td.dataset.k, r => vis(r) && fo(r) && fc(r), `${rowLabel(o)} × ${colLabel(c)}`);
   });
+  document.querySelector('.hm-tools').addEventListener('click', e => {
+    const b = e.target.closest('button[data-x]'); if (!b) return; const x = b.dataset.x;
+    const allO = [...OG, XG], allC = [...CG, XG];
+    if (x === 'oAll') S.openO = new Set(allO); if (x === 'oNone') S.openO = new Set();
+    if (x === 'cAll') S.openC = new Set(allC); if (x === 'cNone') S.openC = new Set();
+    S.sel = null; heat(); list();
+  });
+  for (const [id, k] of [['oOnly', 'onlyO'], ['cOnly', 'onlyC']]) $('#' + id).addEventListener('change', e => { e.stopPropagation(); S[k] = e.target.checked; S.sel = null; heat(); list(); });
   function pick(k, fn, label) { S.sel = { k, fn, label }; heat(); causeBars(); list(); $('#lTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   $('#lclear').addEventListener('click', () => { S.sel = null; heat(); causeBars(); list(); });
 
@@ -445,7 +529,7 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
     $('#lTitle').textContent = `${S.sel.label}: ${fmt(rs.length)}건 · ${usd(rs.reduce((a, r) => a + r.usd, 0))}`;
     $('#list').innerHTML = `<thead><tr><th>Irre. No.</th><th>발생일</th><th>Group</th><th>Mode</th><th>구간</th><th>현상</th><th>원인</th><th>손실 USD</th><th>Title / Detail</th></tr></thead><tbody>` +
       shown.map(r => `<tr><td class="no">${tpl ? `<a href="${esc(tpl.replace('{no}', encodeURIComponent(r.no)))}" target="_blank" rel="noopener">${esc(r.no)}</a>` : esc(r.no)}</td><td class="no">${esc(r.date)}</td><td>${esc(r.group)}</td><td>${esc(r.mode)}</td><td>${esc(r.area)}</td>
-      <td>${esc(oLabel(r.o))}</td><td>${esc(cLabel(r.c))}</td><td class="n">${r.usd ? usd(r.usd) : ''}</td><td><b>${esc(r.title)}</b><br><span class="muted">${esc(r.detail.slice(0, 220))}</span></td></tr>`).join('') + '</tbody>';
+      <td class="cd">${esc(oLabel(r.o))}</td><td class="cd">${esc(cLabel(r.c))}</td><td class="n">${r.usd ? usd(r.usd) : ''}</td><td><b>${esc(r.title)}</b><br><span class="muted">${esc(r.detail.slice(0, 220))}</span></td></tr>`).join('') + '</tbody>';
     $('#lNote').textContent = rs.length > 500 ? `손실액 큰 순으로 500건만 보입니다. 전체는 목록 CSV로 내려받으세요.` : '손실액 큰 순';
   }
 
@@ -462,8 +546,8 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
     const t = e.target.closest('[data-tip], td.c[data-k]');
     if (!t) { tip.style.display = 'none'; return; }
     let text = t.dataset.tip;
-    if (!text) { const k = t.dataset.k; const [o, c] = k.split('|'); const rs = o === '*' || c === '*' ? null : cellMap.get(k);
-      text = `${o === '*' ? '전체 현상' : oLabel(o)}\n× ${c === '*' ? '전체 원인' : (S.axis === 'g' ? c : cLabel(c))}` + (rs ? `\n${fmt(rs.length)}건 · ${usd(rs.reduce((a, r) => a + r.usd, 0))}` : `\n${t.textContent}`); }
+    if (!text) { const k = t.dataset.k; const [o, c] = k.split('|'); const v = CELL.get(k);
+      text = `${rowLabel(o)}\n× ${colLabel(c)}` + (v ? `\n${fmt(v.n)}건 · ${usd(v.u)}` : ''); }
     tip.textContent = text; tip.style.whiteSpace = 'pre-line'; tip.style.display = 'block';
     const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8);
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
@@ -475,9 +559,11 @@ const TAX = /* 체계 v14 (2026-12-07): 현상 21 × 원인 36 */{"occ":[{"code"
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   }
   $('#csv').addEventListener('click', () => {
-    const g = S.axis === 'g'; const out = [['현상', ...cols.map(c => g ? c : cLabel(c)), '합계']];
-    for (const d of rowsDef) { if (d.grp) continue; const vs = cols.map(c => val(cellMap.get(d.code + '|' + c) || [])); out.push([oLabel(d.code), ...vs, vs.reduce((a, b) => a + b, 0)]); }
-    dl(`QMS_현상x원인_${g ? '대분류' : '항목'}_${S.metric === 'n' ? '건수' : 'USD'}.csv`, out);
+    const V = o => o ? (S.metric === 'n' ? o.n : o.u) : 0;
+    const out = [['현상', ...COLS2.map(c => colLabel(c.k)), '합계']];
+    for (const d of ROWS) out.push([d.grp ? `[대분류] ${d.g}` + (d.open ? ' 소계' : '') : rowLabel(d.k), ...COLS2.map(c => V(CELL.get(d.k + '|' + c.k))), V(CELL.get(d.k + '|*'))]);
+    out.push(['합계', ...COLS2.map(c => V(CELL.get('*|' + c.k))), V(CELL.get('*|*'))]);
+    dl(`QMS_현상x원인_${S.metric === 'n' ? '건수' : 'USD'}.csv`, out);
   });
   $('#lcsv').addEventListener('click', () => {
     const rs = selRows(); if (!rs.length) return;
