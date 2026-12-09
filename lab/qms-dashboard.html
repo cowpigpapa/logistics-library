@@ -154,9 +154,9 @@ details summary{cursor:pointer;font-weight:700}
       <span class="muted">고객사·직원 정보가 있어 암호화해 두었습니다. 암호를 넣으면 이 브라우저 안에서 풀리고, 암호는 어디로도 보내지 않습니다.</span>
       <input type="password" id="sPw" autocomplete="off" placeholder="파일 암호" aria-label="파일 암호">
       <div class="btns"><button type="submit" class="pri" data-act="view">샘플로 보기</button><button type="submit" data-act="save">샘플 원본 내려받기</button></div>
-      <span class="muted" style="font-size:13px">샘플 원본: 2026년 QMS 원본 3개(정시성 제외 9,014건, 12-08 13시 내려받기, 12-09 1건 삭제)에 v20 현상·원인과 반복 소액 열(Repeat Group·Repeat Count·Trivial Y/N)을 넣고, Irre. Detail의 양식 글은 지우고 빈 Detail은 Impact로 채운 파일(Detail Fix 열)</span>
-      <div class="btns"><button type="submit" data-act="xlsm">유형 체계 엑셀 v20 내려받기</button></div>
-      <span class="muted" style="font-size:13px">QMS_부적합유형_최종안_v20.xlsm (약 3.7MB, 2026-12-08 13시 내려받기 기준, 12-09 수정: O2 보고 카테고리 Delay, E1 운송장비 고장·파손, 현상 미분류 0건): 현상 20 × 원인 30 체계와 보고 카테고리, 현상×원인 표(대분류로 접어 둠), AI 판정 규칙, 전체 리스트, 매칭불가 리스트(추천 원인), 반복 소액(Trivial). 매크로가 있어 내려받은 뒤 파일 오른쪽 클릭 → 속성 → 차단 해제를 체크하고 여세요.</span>
+      <span class="muted" style="font-size:13px">샘플 원본: 2026년 QMS 원본 3개(정시성 제외 9,014건, 12-08 13시 내려받기, 12-09 1건 삭제)에 v21 현상·원인과 반복 소액 열(Repeat Group·Repeat Count·Trivial Y/N)을 넣고, Irre. Detail의 양식 글은 지우고 빈 Detail은 Impact로 채운 파일(Detail Fix 열)</span>
+      <div class="btns"><button type="submit" data-act="xlsm">유형 체계 엑셀 v21 내려받기</button></div>
+      <span class="muted" style="font-size:13px">QMS_부적합유형_최종안_v21.xlsm (약 3.7MB, 2026-12-08 13시 내려받기 기준, 12-09 수정: O2 보고 카테고리 Delay, E1 운송장비 고장·파손, 현상 미분류 0건, 체계 시트 아래 추천 항목·적는 법): 현상 20 × 원인 30 체계와 보고 카테고리, 현상×원인 표(대분류로 접어 둠), AI 판정 규칙, 전체 리스트, 매칭불가 리스트(추천 원인), 반복 소액(Trivial). 매크로가 있어 내려받은 뒤 파일 오른쪽 클릭 → 속성 → 차단 해제를 체크하고 여세요.</span>
     </form>
   </div>
 
@@ -194,7 +194,7 @@ details summary{cursor:pointer;font-weight:700}
 
     <div class="split">
       <div class="card">
-        <div class="row-head"><h2 id="cbTitle">원인 대분류별</h2><span style="display:inline-flex;gap:8px;flex-wrap:wrap"><span class="seg" id="fDim"><button data-v="c" class="on">원인</button><button data-v="o">현상</button></span><span class="seg" id="fAxis"><button data-v="g" class="on">대분류</button><button data-v="i">항목</button></span></span></div>
+        <div class="row-head"><h2 id="cbTitle">원인 대분류별</h2><span style="display:inline-flex;gap:8px;flex-wrap:wrap"><span class="seg" id="fDim"><button data-v="c" class="on">원인</button><button data-v="o">현상</button></span><span class="seg" id="fAxis"><button data-v="g" class="on">대분류</button><button data-v="i">항목</button></span><span class="seg" id="fSort" title="건수·손실액 같이 보기일 때 정렬 기준" style="display:none"><button data-v="n" class="on">건수 순</button><button data-v="usd">손실액 순</button></span></span></div>
         <div class="bars" id="cbars"></div>
       </div>
       <div class="card">
@@ -209,7 +209,7 @@ details summary{cursor:pointer;font-weight:700}
         <h2 id="tTitle">반복 소액(Trivial) 묶음</h2>
         <span class="note">줄을 누르면 아래 목록에 그 묶음의 건이 나옵니다</span>
       </div>
-      <p class="note" style="margin:0 0 10px">같은 등록자(Registrant ID)·같은 Irre. Reason·같은 등록 국가에서 제목·내용이 거의 같은 건이 3건 이상이면 반복 묶음, 그중 실제 손실 USD 500 이하가 Trivial입니다. Irre. Detail의 양식 글은 빼고, 빈 Detail은 Impact로 채워 비교합니다. 묶음 번호는 유형 체계 엑셀 v20과 같습니다. 대표 Irre. No.를 더블클릭하면 QMS 상세가 열립니다.</p>
+      <p class="note" style="margin:0 0 10px">같은 등록자(Registrant ID)·같은 Irre. Reason·같은 등록 국가에서 제목·내용이 거의 같은 건이 3건 이상이면 반복 묶음, 그중 실제 손실 USD 500 이하가 Trivial입니다. Irre. Detail의 양식 글은 빼고, 빈 Detail은 Impact로 채워 비교합니다. 묶음 번호는 유형 체계 엑셀 v21과 같습니다. 대표 Irre. No.를 더블클릭하면 QMS 상세가 열립니다.</p>
       <div class="list" style="max-height:440px"><table id="trv" class="trv"></table></div>
     </div>
 
@@ -241,7 +241,7 @@ details summary{cursor:pointer;font-weight:700}
 </main>
 <div class="tip" id="tip"></div>
 <script>
-const TAX = /* 체계 v20 (2026-12-09 E1 이름 고장·파손, 현상 미분류 0건 / 2026-12-08: O8 엠바고·원인 R2·R5·U1~U3 삭제, 도난과 강도 합침, 빈 번호는 당겨서 순서대로, 원인 없는 건은 매칭불가): 현상 20 × 원인 30 + 매칭불가 */{"occ":[{"code":"O1","name":"장기체화","group":"운영이슈"},{"code":"O2","name":"운송지연","group":"운영이슈"},{"code":"O3","name":"세관·행정·법률·규제 위반","group":"운영이슈"},{"code":"O4","name":"재고차이(창고·보관)","group":"운영이슈"},{"code":"O5","name":"오출고·오배송","group":"운영이슈"},{"code":"O6","name":"유휴비용(미사용 비용 지불)","group":"운영이슈"},{"code":"O7","name":"정산이슈(과청구·오청구·미청구)","group":"운영이슈"},{"code":"O8","name":"계약·서비스 기준 미준수","group":"운영이슈"},{"code":"O9","name":"서류 관리 이슈 (OBL 미회수, 분실 등)","group":"운영이슈"},{"code":"C1","name":"포장파손(포장손상,오염,개봉,수침)","group":"고객화물"},{"code":"C2","name":"제품파손(외관손상,오염,고장,변질,수침)","group":"고객화물"},{"code":"C3","name":"제품분실·도난·강도","group":"고객화물"},{"code":"C4","name":"온도이탈","group":"고객화물"},{"code":"C5","name":"봉인훼손,변경","group":"고객화물"},{"code":"F1","name":"시설 파손","group":"시설·장비"},{"code":"F2","name":"작업장비 파손·분실","group":"시설·장비"},{"code":"T1","name":"컨테이너 파손·분실","group":"운송장비"},{"code":"T2","name":"트레일러·샤시 파손·분실","group":"운송장비"},{"code":"T3","name":"차량 파손","group":"운송장비"},{"code":"H1","name":"인명사고","group":"인명사고"}],"cau":[{"code":"P1","name":"화물 취급 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P2","name":"작업 장비 조작 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P3","name":"피킹·검수·라벨 실수","group":"휴먼에러(당사·위탁운영)"},{"code":"P4","name":"정보·서류 오류","group":"휴먼에러(당사·위탁운영)"},{"code":"P5","name":"표준절차·지시 미준수","group":"휴먼에러(당사·위탁운영)"},{"code":"P6","name":"계약·운영 조건 불일치","group":"휴먼에러(당사·위탁운영)"},{"code":"P7","name":"계약·사전 검토 미흡","group":"휴먼에러(당사·위탁운영)"},{"code":"L1","name":"포장 불량","group":"포장·적재·화물"},{"code":"L2","name":"적재·고박 불량","group":"포장·적재·화물"},{"code":"L3","name":"화물 고유 결함(보냉제·패시브박스 결함)","group":"포장·적재·화물"},{"code":"E1","name":"운송장비 고장·파손","group":"설비·시스템 결함"},{"code":"E2","name":"시설·작업환경 결함","group":"설비·시스템 결함"},{"code":"E3","name":"IT 시스템 오류","group":"설비·시스템 결함"},{"code":"N1","name":"결로·습기","group":"환경 요인"},{"code":"N2","name":"강우 노출","group":"환경 요인"},{"code":"N3","name":"외기 온도·해충·이물·타 화물 영향","group":"환경 요인"},{"code":"R1","name":"창고 부족","group":"운영 여건"},{"code":"R2","name":"항만·터미널·운송 혼잡(물량 증가, 장비 부족)","group":"운영 여건"},{"code":"R3","name":"일정 변경(기항 생략·Roll-over·환적 차질)","group":"운영 여건"},{"code":"X1","name":"세관·검역 검사","group":"외부 영향"},{"code":"X2","name":"화주·수하인 사정","group":"외부 영향"},{"code":"X3","name":"운송사·터미널 작업 실수","group":"외부 영향"},{"code":"S1","name":"도난·강도·하이재킹","group":"보안"},{"code":"S2","name":"사기·위조·해킹·고의 훼손","group":"보안"},{"code":"A1","name":"도로 교통사고","group":"사고"},{"code":"A2","name":"선박·항공기·철도 사고","group":"사고"},{"code":"A3","name":"항만·터미널 사고","group":"사고"},{"code":"A4","name":"창고 시설물 사고(랙붕괴·적치물 전도)","group":"사고"},{"code":"D1","name":"자연재해(홍수·태풍·지진)","group":"불가항력"},{"code":"D2","name":"전쟁·파업·폭동·사회 불안","group":"불가항력"}],"ogroups":["운영이슈","고객화물","시설·장비","운송장비","인명사고"],"cgroups":["휴먼에러(당사·위탁운영)","포장·적재·화물","설비·시스템 결함","환경 요인","운영 여건","외부 영향","보안","사고","불가항력","매칭불가"]};
+const TAX = /* 체계 v21 (2026-12-09 E1 이름 고장·파손, 현상 미분류 0건 / 2026-12-08: O8 엠바고·원인 R2·R5·U1~U3 삭제, 도난과 강도 합침, 빈 번호는 당겨서 순서대로, 원인 없는 건은 매칭불가): 현상 20 × 원인 30 + 매칭불가 */{"occ":[{"code":"O1","name":"장기체화","group":"운영이슈"},{"code":"O2","name":"운송지연","group":"운영이슈"},{"code":"O3","name":"세관·행정·법률·규제 위반","group":"운영이슈"},{"code":"O4","name":"재고차이(창고·보관)","group":"운영이슈"},{"code":"O5","name":"오출고·오배송","group":"운영이슈"},{"code":"O6","name":"유휴비용(미사용 비용 지불)","group":"운영이슈"},{"code":"O7","name":"정산이슈(과청구·오청구·미청구)","group":"운영이슈"},{"code":"O8","name":"계약·서비스 기준 미준수","group":"운영이슈"},{"code":"O9","name":"서류 관리 이슈 (OBL 미회수, 분실 등)","group":"운영이슈"},{"code":"C1","name":"포장파손(포장손상,오염,개봉,수침)","group":"고객화물"},{"code":"C2","name":"제품파손(외관손상,오염,고장,변질,수침)","group":"고객화물"},{"code":"C3","name":"제품분실·도난·강도","group":"고객화물"},{"code":"C4","name":"온도이탈","group":"고객화물"},{"code":"C5","name":"봉인훼손,변경","group":"고객화물"},{"code":"F1","name":"시설 파손","group":"시설·장비"},{"code":"F2","name":"작업장비 파손·분실","group":"시설·장비"},{"code":"T1","name":"컨테이너 파손·분실","group":"운송장비"},{"code":"T2","name":"트레일러·샤시 파손·분실","group":"운송장비"},{"code":"T3","name":"차량 파손","group":"운송장비"},{"code":"H1","name":"인명사고","group":"인명사고"}],"cau":[{"code":"P1","name":"화물 취급 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P2","name":"작업 장비 조작 부주의","group":"휴먼에러(당사·위탁운영)"},{"code":"P3","name":"피킹·검수·라벨 실수","group":"휴먼에러(당사·위탁운영)"},{"code":"P4","name":"정보·서류 오류","group":"휴먼에러(당사·위탁운영)"},{"code":"P5","name":"표준절차·지시 미준수","group":"휴먼에러(당사·위탁운영)"},{"code":"P6","name":"계약·운영 조건 불일치","group":"휴먼에러(당사·위탁운영)"},{"code":"P7","name":"계약·사전 검토 미흡","group":"휴먼에러(당사·위탁운영)"},{"code":"L1","name":"포장 불량","group":"포장·적재·화물"},{"code":"L2","name":"적재·고박 불량","group":"포장·적재·화물"},{"code":"L3","name":"화물 고유 결함(보냉제·패시브박스 결함)","group":"포장·적재·화물"},{"code":"E1","name":"운송장비 고장·파손","group":"설비·시스템 결함"},{"code":"E2","name":"시설·작업환경 결함","group":"설비·시스템 결함"},{"code":"E3","name":"IT 시스템 오류","group":"설비·시스템 결함"},{"code":"N1","name":"결로·습기","group":"환경 요인"},{"code":"N2","name":"강우 노출","group":"환경 요인"},{"code":"N3","name":"외기 온도·해충·이물·타 화물 영향","group":"환경 요인"},{"code":"R1","name":"창고 부족","group":"운영 여건"},{"code":"R2","name":"항만·터미널·운송 혼잡(물량 증가, 장비 부족)","group":"운영 여건"},{"code":"R3","name":"일정 변경(기항 생략·Roll-over·환적 차질)","group":"운영 여건"},{"code":"X1","name":"세관·검역 검사","group":"외부 영향"},{"code":"X2","name":"화주·수하인 사정","group":"외부 영향"},{"code":"X3","name":"운송사·터미널 작업 실수","group":"외부 영향"},{"code":"S1","name":"도난·강도·하이재킹","group":"보안"},{"code":"S2","name":"사기·위조·해킹·고의 훼손","group":"보안"},{"code":"A1","name":"도로 교통사고","group":"사고"},{"code":"A2","name":"선박·항공기·철도 사고","group":"사고"},{"code":"A3","name":"항만·터미널 사고","group":"사고"},{"code":"A4","name":"창고 시설물 사고(랙붕괴·적치물 전도)","group":"사고"},{"code":"D1","name":"자연재해(홍수·태풍·지진)","group":"불가항력"},{"code":"D2","name":"전쟁·파업·폭동·사회 불안","group":"불가항력"}],"ogroups":["운영이슈","고객화물","시설·장비","운송장비","인명사고"],"cgroups":["휴먼에러(당사·위탁운영)","포장·적재·화물","설비·시스템 결함","환경 요인","운영 여건","외부 영향","보안","사고","불가항력","매칭불가"]};
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -318,7 +318,7 @@ const TAX = /* 체계 v20 (2026-12-09 E1 이름 고장·파손, 현상 미분류
     });
   }
 
-  let ALL = [], S = { metric: 'n', axis: 'g', dim: 'c', sel: null };
+  let ALL = [], S = { metric: 'n', axis: 'g', dim: 'c', sort: 'n', sel: null };
   const msg = (t, c) => { $('#msg').textContent = t; $('#msg').className = 'msg ' + (c || ''); };
   async function load(files) {
     files = [...files].filter(f => /\.(xlsx|xlsm|xls|csv)$/i.test(f.name)); if (!files.length) return;
@@ -396,7 +396,7 @@ const TAX = /* 체계 v20 (2026-12-09 E1 이름 고장·파손, 현상 미분류
     try {
       if (act === 'xlsm') {
         msg('엑셀 파일을 받아 푸는 중…');
-        const f = await unlock({ file: BASE + '/lab/files/qms-taxonomy.bin', name: 'QMS_부적합유형_최종안_v20.xlsm' }, pw);
+        const f = await unlock({ file: BASE + '/lab/files/qms-taxonomy.bin', name: 'QMS_부적합유형_최종안_v21.xlsm' }, pw);
         const url = URL.createObjectURL(new Blob([f], { type: 'application/vnd.ms-excel.sheet.macroEnabled.12' })), a = document.createElement('a');
         a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
         msg('유형 체계 엑셀을 내려받았습니다. 속성 → 차단 해제 후 여세요.', 'ok'); sessionStorage.setItem(PWKEY, pw); return;
@@ -466,10 +466,10 @@ const TAX = /* 체계 v20 (2026-12-09 E1 이름 고장·파손, 현상 미분류
     $('#fGroup').querySelectorAll('label').forEach(l => { const v = l.querySelector('input').value; l.querySelector('.muted').textContent = fmt(g[v] || 0); });
   }
   $('#filters').addEventListener('change', e => { if (e.target.id === 'fBasis') setBasis(); S.sel = null; render(); });
-  for (const id of ['fMetric', 'fAxis', 'fDim']) $('#' + id).addEventListener('click', e => {
+  for (const id of ['fMetric', 'fAxis', 'fDim', 'fSort']) $('#' + id).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     $('#' + id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    S[{ fMetric: 'metric', fAxis: 'axis', fDim: 'dim' }[id]] = b.dataset.v; S.sel = null; render();
+    S[{ fMetric: 'metric', fAxis: 'axis', fDim: 'dim', fSort: 'sort' }[id]] = b.dataset.v; S.sel = null; render();
   });
   $('#reset').addEventListener('click', () => { initFilters(); render(); });
 
@@ -599,15 +599,16 @@ const TAX = /* 체계 v20 (2026-12-09 E1 이름 고장·파손, 현상 미분류
     const g = S.axis === 'g', o = S.dim === 'o', D = o ? '현상' : '원인', c = {};
     R.forEach(r => { const k = barKey(r); c[k] = (c[k] || []); c[k].push(r); });
     const lbl = k => g ? k : (o ? oLabel(k) : cLabel(k)), selc = k => S.sel && S.sel.k === 'cb|' + S.dim + '|' + k ? ' sel' : '';
-    $('#cbars').classList.toggle('both', S.metric === 'both');
+    $('#cbars').classList.toggle('both', S.metric === 'both'); $('#fSort').style.display = S.metric === 'both' ? '' : 'none';
     if (S.metric === 'both') {
-      // 건수(파랑)·손실액(주황)을 각각 최댓값 대비로 그리고, 둘 중 높은 쪽 순으로 정렬
+      // 건수(파랑)·손실액(주황)을 각각 최댓값 대비로 그린다. 정렬은 fSort: 건수 순 / 손실액 순 (12/9 운영자)
       const it = Object.entries(c).map(([k, rs]) => [k, rs.length, rs.reduce((a, r) => a + r.usd, 0)]);
       const mN = Math.max(0, ...it.map(x => x[1])), mU = Math.max(0, ...it.map(x => x[2]));
       const pN = x => mN ? x[1] / mN : 0, pU = x => mU && x[2] > 0 ? x[2] / mU : 0;
-      it.sort((a, b) => Math.max(pN(b), pU(b)) - Math.max(pN(a), pU(a)) || b[1] - a[1]);
+      const SK = { n: x => x[1], usd: x => x[2] }[S.sort];
+      it.sort((a, b) => SK(b) - SK(a) || b[1] - a[1] || b[2] - a[2]);
       const tN = it.reduce((a, x) => a + x[1], 0), tU = it.reduce((a, x) => a + x[2], 0);
-      $('#cbTitle').textContent = `${D} ${g ? '대분류' : '항목'}별 건수·손실액 (둘 중 높은 쪽 순)`;
+      $('#cbTitle').textContent = `${D} ${g ? '대분류' : '항목'}별 건수·손실액 (${{ n: '건수 순', usd: '손실액 순' }[S.sort]})`;
       $('#cbars').innerHTML = `<div class="legend" style="margin:0 0 4px"><span><i class="l1"></i>건수</span><span><i class="l2"></i>손실액(USD)</span><span>· 막대 길이는 각각 1위 대비</span></div>` + it.map(x => { const [k, n, u] = x; return `<div class="bar${selc(k)}" data-k="${esc(k)}" data-tip="${esc(lbl(k) + '\n' + fmt(n) + '건 (' + (tN ? (n / tN * 100).toFixed(1) : 0) + '%) · ' + usd(u) + ' (' + (tU > 0 ? (u / tU * 100).toFixed(1) : 0) + '%)')}">
       <span class="lbl" title="${esc(lbl(k))}">${esc(lbl(k))}</span><span class="trk two"><span><span class="fill" style="display:block;width:${n ? Math.max(0.5, pN(x) * 100) : 0}%"></span></span><span><span class="fill u" style="display:block;width:${pU(x) ? Math.max(0.5, pU(x) * 100) : 0}%"></span></span></span>
       <span class="num">${fmt(n)}건 <span class="muted">· ${kusd(u)}</span></span></div>`; }).join('');
