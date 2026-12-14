@@ -1,5 +1,61 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<meta http-equiv="refresh" content="0; url=/lab/reade"><title>ReadE · Logistics Library</title></head>
-<body style="margin:0;padding:24px 16px;background:#F7F7F7;color:#222;font-family:'Noto Sans KR','Malgun Gothic',sans-serif">
-<p><a href="/lab/reade">ReadE 내려받기 페이지</a>로 이동합니다. 화면 시안 · QMS 신규 유형은 관리 메뉴에서 바로 엽니다.</p></body></html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>실험실 · Logistics Library</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261004-01">
+  <link rel="stylesheet" href="/styles.css?v=20261013-02">
+  <style>
+    /* 관리자용 실험실: LL 문서와 관계없는 도구·작업 중인 화면 모음. 관리 메뉴 → 실험실에서 연다. 사이트맵·공개 메뉴에 넣지 않는다. */
+    .lab-main { max-width: var(--content-max); margin: 0 auto; padding: 24px 16px 60px; }
+    .lab-back { display: inline-block; margin: 0 0 8px; color: var(--blue-deep); font-size: 14px; text-decoration: none; }
+    .lab-back:hover { text-decoration: underline; }
+    .lab-main h1 { margin: 0 0 4px; font-size: 24px; }
+    .lab-lead { margin: 0 0 22px; color: var(--muted); }
+    .lab-group { margin: 0 0 24px; }
+    .lab-group h2 { margin: 0 0 10px; font-size: 17px; }
+    .lab-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .lab-cards a { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); text-decoration: none; }
+    .lab-cards a:hover { border-color: var(--blue-deep); }
+    .lab-cards b { font-size: 15px; }
+    .lab-cards span { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Logistics Library 홈">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7"/><path d="M5.25 6.8c2.7-.35 4.9.35 6.75 2.05 1.85-1.7 4.05-2.4 6.75-2.05v10.35c-2.55-.25-4.75.35-6.75 1.85-2-1.5-4.2-2.1-6.75-1.85V6.8Z"/><path d="M12 8.85V19M7.6 10h2.25M7.6 12.8h2.25M14.15 10h2.25M14.15 12.8h2.25"/></svg>
+    <span class="brand-wordmark"><strong>Logistics</strong><span>Library</span></span>
+  </a>
+</header>
+<main class="lab-main">
+  <a class="lab-back" href="/">← Logistics Library</a>
+  <h1>실험실</h1>
+  <p class="lab-lead">LL 문서 밖의 관리 도구와 작업 중인 화면입니다. 공개 메뉴와 검색에는 나오지 않습니다.</p>
+
+  <section class="lab-group">
+    <h2>사이트 관리</h2>
+    <ul class="lab-cards">
+      <li><a href="/promo-codes"><b>프로모션 코드함</b><span>광고 제거 코드 사용 표시</span></a></li>
+      <li><a href="/linkcheck"><b>링크 점검</b><span>문서 속 바깥 링크 상태</span></a></li>
+    </ul>
+  </section>
+  <section class="lab-group">
+    <h2>QMS</h2>
+    <ul class="lab-cards">
+      <li><a href="/share/qms-register"><b>QMS 화면 시안</b><span>Irregularity Register (한글 · English · PNG), 현상·원인 선택 창</span></a></li>
+      <li><a href="/lab/qms-dashboard"><b>QMS 부적합 분석</b><span>현상×원인 대시보드 · 유형 체계 엑셀 (암호)</span></a></li>
+    </ul>
+  </section>
+  <section class="lab-group">
+    <h2>그 밖의 도구</h2>
+    <ul class="lab-cards">
+      <li><a href="/csat-radar"><b>고객만족도 레이더</b><span>조직별 항목 점수 · 전년 · 경쟁사 비교</span></a></li>
+      <li><a href="/lab/reade"><b>ReadE</b><span>영어 읽기 크롬 확장 내려받기</span></a></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
