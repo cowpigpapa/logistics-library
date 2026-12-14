@@ -53,4 +53,9 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: team_Nw734LmZxzzPIiSwoEDoEW0P
           VERCEL_PROJECT_ID: prj_cfXo09WCX1ihoBwqd7EU2acLjCbw
-        run: npx -y vercel@50 deploy --prod --yes --token "$VERCEL_TOKEN"
+        run: |
+          # 토큰 값은 찍지 않고 응답 코드만 남긴다(배포가 안 될 때 원인 확인용).
+          for u in "v2/user" "v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID"; do
+            echo "$u -> $(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/$u")"
+          done
+          npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
