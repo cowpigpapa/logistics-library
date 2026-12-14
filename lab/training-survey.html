@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>교육 만족도 대시보드 · 실험실 · Logistics Library</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261004-01">
+<style>
+/* 실험실. 교육 만족도 설문(엑셀 Sheet1, A~U열 21칸)을 브라우저 안에서만 읽어 한 장으로 집계한다. 파일은 서버로 보내지 않고 이름·이메일은 화면에 내지 않는다. */
+:root{--bg:#eef1f4;--paper:#fff;--ink:#191919;--muted:#5d6670;--line:#d3d9df;--grid:#e6eaee;--blue:#1f5fbf;--f:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;
+/* 리커트 5단계: 발산 램프 (동의 파랑 ← 회색 → 비동의 주황). 막대 안 숫자와 범례로 색만으로 읽지 않게 한다 */
+--l5:#1f5fbf;--l4:#7fb0e8;--l3:#c9ced4;--l2:#f5a56f;--l1:#d9541a;--bar:#1f5fbf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--f)}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 16px;background:#fff8e1;border-bottom:1px solid #e9d9a6;font-size:13px;color:#5c4a12}
+.lab-bar a{color:var(--blue);font-weight:700;text-decoration:none}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 20px 56px;display:grid;gap:14px}
+h1{margin:0;font-size:23px;letter-spacing:-.01em}
+h2{margin:0 0 8px;font-size:15px}
+p{margin:0}
+.muted{color:var(--muted)}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+button:hover{border-color:#9aa6b2}button.pri:hover{background:#1a53a8}
+button:disabled{opacity:.55;cursor:wait}
+.chip{padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+.chip b{color:var(--blue)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.drop{display:grid;gap:8px;place-items:center;align-content:center;text-align:center;min-height:200px;padding:24px;border:2px dashed #aab6c2;background:#f8fafc;cursor:pointer;box-shadow:none}
+.drop.over{border-color:var(--blue);background:#eaf1fb}
+.drop b{font-size:16px}
+.drop input{display:none}
+.msg{font-size:13px;color:var(--muted)}.msg.bad{color:#b4231a}.msg:empty{display:none}
+.hide{display:none!important}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{padding:14px 16px}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .s{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.7fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media (max-width:980px){.kpis,.grid2,.grid3{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.kpis,.grid2,.grid3{grid-template-columns:1fr}}
+/* 리커트 가로 누적 막대 */
+.lk{display:grid;grid-template-columns:minmax(150px,230px) 1fr 52px;gap:6px 10px;align-items:center;font-size:13px}
+.lk .q{color:var(--ink);text-align:right;line-height:1.3}
+.lk .q small{display:block;color:var(--muted);font-size:11px}
+.lk .bar{display:flex;height:22px;gap:2px}
+.lk .seg{display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-variant-numeric:tabular-nums;border-radius:2px;min-width:0;overflow:hidden;white-space:nowrap}
+.lk .seg.l5{background:var(--l5)}.lk .seg.l4{background:var(--l4)}.lk .seg.l3{background:var(--l3)}.lk .seg.l2{background:var(--l2)}.lk .seg.l1{background:var(--l1)}
+.lk .seg.l3,.lk .seg.l4,.lk .seg.l2{color:#191919}
+.lk .seg:first-child{border-radius:4px 2px 2px 4px}.lk .seg:last-child{border-radius:2px 4px 4px 2px}
+.lk .avg{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.lk .avg.low{color:#b4231a}
+.lk .grp{grid-column:1/-1;margin-top:6px;padding-top:6px;border-top:1px solid var(--grid);font-size:12px;color:var(--muted)}
+.lk .grp:first-child{margin-top:0;padding-top:0;border-top:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+/* 단순 가로 막대 */
+.hb{display:grid;grid-template-columns:minmax(80px,150px) 1fr 36px;gap:6px 10px;align-items:center;font-size:13px}
+.hb .n{text-align:right;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .t{height:18px;background:var(--grid);border-radius:4px;overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--bar);border-radius:4px}
+.hb .c{font-variant-numeric:tabular-nums;text-align:right}
+/* 자유 의견 */
+.fb{display:grid;gap:8px;max-height:420px;overflow:auto}
+.fb .it{padding:8px 10px;border:1px solid var(--grid);border-radius:6px;font-size:13px;background:#fafbfc}
+.fb .it small{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#eef1f4;color:var(--muted);font-size:11px;vertical-align:1px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{background:#f4f6f8;font-weight:600;color:var(--muted)}
+.foot{font-size:12px;color:var(--muted)}
+@media print{
+  body{background:#fff}.lab-bar,.tools,.drop,#again,#dlHtml,#tbtn{display:none!important}
+  .wrap{max-width:none;padding:0;gap:8px}.card{box-shadow:none;break-inside:avoid;padding:10px 12px}
+  .fb{max-height:none;overflow:visible}@page{size:A4 landscape;margin:10mm}
+}
+</style>
+</head>
+<body>
+<!--WEB{--><div class="lab-bar"><a href="/">← Logistics Library</a><span>실험실 · 관리자 전용</span></div><!--}WEB-->
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>교육 만족도 대시보드</h1>
+      <p class="muted">설문 결과 엑셀(Sheet1, A~U열)을 올리면 한 장으로 집계합니다. 파일은 이 브라우저 안에서만 읽고 이름·이메일은 표시하지 않습니다.</p>
+    </div>
+    <div class="tools">
+      <span id="chip" class="chip hide"></span>
+      <button id="again" class="hide">다른 파일 올리기</button>
+      <button id="tbtn" class="hide">표로 보기</button>
+      <button id="pbtn" class="hide">인쇄 · PDF</button>
+      <!--WEB{--><button id="dlHtml" class="pri">대시보드 HTML 내려받기</button><!--}WEB-->
+    </div>
+  </div>
+  <p id="msg" class="msg"></p>
+  <label id="start" class="card drop">
+    <b>엑셀 파일을 여기에 끌어다 놓거나 눌러서 선택</b>
+    <span class="muted">.xlsx · Sheet1 · 1행 머리글 · A:ID B:시작 C:완료 D:이메일 E:이름 F:수정 G:경력 H~S:문항 12개 T:만족 U:개선</span>
+    <span class="muted">응답이 더 쌓이면 같은 파일에 행을 추가하고 다시 올리면 됩니다. 파일 여러 개를 한 번에 올리면 ID 기준으로 합칩니다.</span>
+    <input id="file" type="file" accept=".xlsx,.xlsm,.xls,.csv" multiple>
+  </label>
+
+  <div id="app" class="hide" style="display:grid;gap:12px">
+    <div class="kpis">
+      <div class="card kpi"><div class="k">응답 수</div><div class="v" id="kN">-</div><div class="s" id="kDate"></div></div>
+      <div class="card kpi"><div class="k">종합 만족도 (5점 만점)</div><div class="v" id="kAvg">-</div><div class="s">12개 문항 평균 · 매우 그렇다 5 ~ 전혀 그렇지 않다 1</div></div>
+      <div class="card kpi"><div class="k">긍정 응답 비율</div><div class="v" id="kPos">-</div><div class="s">그렇다 + 매우 그렇다</div></div>
+      <div class="card kpi"><div class="k">가장 낮은 문항</div><div class="v" id="kLow" style="font-size:18px">-</div><div class="s" id="kLowS"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>문항별 응답 분포</h2>
+        <div id="likert" class="lk"></div>
+        <div class="legend"><span><i style="background:var(--l5)"></i>매우 그렇다</span><span><i style="background:var(--l4)"></i>그렇다</span><span><i style="background:var(--l3)"></i>보통이다</span><span><i style="background:var(--l2)"></i>그렇지 않다</span><span><i style="background:var(--l1)"></i>전혀 그렇지 않다</span><span>· 오른쪽 숫자는 5점 환산 평균, 4.0 미만은 빨강</span></div>
+        <div id="tbl" class="hide" style="margin-top:12px"></div>
+      </div>
+      <div style="display:grid;gap:12px;align-content:start">
+        <div class="card"><h2>영역별 평균</h2><div id="area" class="hb"></div></div>
+        <div class="card"><h2>응답자 경력</h2><div id="career" class="hb"></div></div>
+        <div class="card"><h2>응답자 소속</h2><div id="dept" class="hb"></div></div>
+      </div>
+    </div>
+    <div class="grid2" style="grid-template-columns:1fr 1fr">
+      <div class="card"><h2>만족스러웠던 점 <span class="muted" id="nGood"></span></h2><div id="good" class="fb"></div></div>
+      <div class="card"><h2>개선이 필요한 점 <span class="muted" id="nBad"></span></h2><div id="bad" class="fb"></div></div>
+    </div>
+    <p class="foot" id="foot"></p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = n => Number(n).toLocaleString('ko-KR');
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  // 열 위치는 고정(A~U). 문항 12개는 H(7)~S(18), 자유 의견은 T(19) 만족 · U(20) 개선. 머리글 문구가 바뀌어도 자리는 그대로라고 본다
+  const Q = [
+    ['도움', '업무에 도움', '교육 내용'], ['난이도', '난이도 적절', '교육 내용'], ['시간·분량', '시간·분량 적절', '교육 내용'], ['사고 예방 역량', '사고 예방·리스크 관리 역량', '교육 내용'],
+    ['명확한 설명', '이해하기 쉽게 설명', '강사'], ['실제 사례', '실제 사례 활용', '강사'], ['질의응답', '질의응답·소통', '강사'], ['전문성', '규정·실무 전문성', '강사'],
+    ['이해에 도움', '교재가 이해에 도움', '교재'], ['참고자료 활용', '업무 참고자료로 적절', '교재'],
+    ['장소·시설', '장소·시설(접속 환경)', '운영'], ['신청·안내', '신청 절차·일정 안내', '운영']
+  ];
+  const SCORE = { '매우 그렇다': 5, '그렇다': 4, '보통이다': 3, '그렇지 않다': 2, '전혀 그렇지 않다': 1 };
+  const CAREER = ['1년 미만', '1~5년', '5~10년', '10~15년', '15년이상'];
+  const skip = t => !t || /^[.\-\s]*$/.test(t) || /^(없습니다|없음|없어요|만족합니다|만족|특이사항 없음)[.\s]*$/.test(t);
+  // 내려받은 HTML(PC에서 파일로 열기)이면 LOCAL: SheetJS는 파일 안(#xlsxsrc, base64)에서 읽어 인터넷 없이 돈다
+  const LOCAL = !!window.SURVEY_LOCAL;
+  const libText = () => new TextDecoder().decode(Uint8Array.from(atob($('#xlsxsrc').textContent.trim()), c => c.charCodeAt(0)));
+  const WORKER = (LOCAL ? '' : `importScripts(${JSON.stringify(location.origin + '/lab/vendor/xlsx.full.min.js')});`) + `
+  onmessage=e=>{try{const{name,buf}=e.data;const wb=XLSX.read(buf,{type:'array',dense:true,cellDates:false,cellFormula:false,cellHTML:false,cellText:true});
+  const ws=wb.Sheets[wb.SheetNames.includes('Sheet1')?'Sheet1':wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+  let h=-1;for(let i=0;i<Math.min(10,rows.length);i++){const r=rows[i]||[];if(String(r[0]).trim().toUpperCase()==='ID'||/경력/.test(String(r[6]))){h=i;break}}
+  if(h<0)throw new Error('머리글 행(A열 ID)을 찾지 못했습니다');
+  const out=[];for(let i=h+1;i<rows.length;i++){const r=rows[i];if(!r)continue;const s=r.map(v=>String(v??'').trim());if(!s[0]&&!s[4]&&!s[7])continue;out.push(s.slice(0,22))}
+  postMessage({name,rows:out})}catch(err){postMessage({name:e.data.name,error:err.message})}}`;
+  let worker;
+  function readFile(file) {
+    worker = worker || new Worker(URL.createObjectURL(new Blob(LOCAL ? [libText(), ';', WORKER] : [WORKER], { type: 'text/javascript' })));
+    return new Promise((res, rej) => {
+      file.arrayBuffer().then(buf => {
+        const h = e => { if (e.data.name !== file.name) return; worker.removeEventListener('message', h); e.data.error ? rej(new Error(file.name + ': ' + e.data.error)) : res(e.data); };
+        worker.addEventListener('message', h);
+        worker.postMessage({ name: file.name, buf }, [buf]);
+      }, rej);
+    });
+  }
+  // "12-11-26 15:24:58"(월-일-연) · "2026-12-11 15:24" · 엑셀 표시 문자열을 YYYY-MM-DD로
+  function ymd(s) {
+    s = String(s || '').trim(); let m;
+    if ((m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/))) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    if ((m = s.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/))) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`; }
+    const d = new Date(s); return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+  }
+  const deptOf = name => { const m = String(name || '').split('/'); return m.length > 1 ? m[m.length - 1].trim() : '(미기재)'; };
+
+  const msg = (t, c) => { $('#msg').textContent = t; $('#msg').className = 'msg ' + (c || ''); };
+  let ROWS = [];
+  async function load(files) {
+    files = [...files].filter(f => /\.(xlsx|xlsm|xls|csv)$/i.test(f.name)); if (!files.length) return;
+    const byId = new Map(); let n = 0;
+    try {
+      for (const f of files) {
+        msg(`${f.name} 읽는 중… (${++n}/${files.length})`);
+        const d = await readFile(f);
+        for (const r of d.rows) byId.set(r[0] || (f.name + '#' + byId.size), r);
+      }
+    } catch (e) { msg(e.message, 'bad'); return; }
+    // 개인정보 열(D 이메일, E 이름)은 소속만 뽑고 버린다
+    ROWS = [...byId.values()].map(r => ({ id: r[0], date: ymd(r[2] || r[1]), dept: deptOf(r[4]), career: r[6], q: Q.map((_, i) => SCORE[r[7 + i]] || 0), raw: Q.map((_, i) => r[7 + i]), good: r[19], bad: r[20] }));
+    msg('');
+    $('#start').classList.add('hide'); ['chip', 'again', 'tbtn', 'pbtn', 'app'].forEach(i => $('#' + i).classList.remove('hide'));
+    render(files.length);
+  }
+  function render(nf) {
+    const N = ROWS.length, ds = ROWS.map(r => r.date).filter(Boolean).sort();
+    $('#chip').innerHTML = `파일 <b>${nf}</b>개 · 응답 <b>${fmt(N)}</b>건`;
+    $('#kN').textContent = fmt(N); $('#kDate').textContent = ds.length ? `응답 ${ds[0]} ~ ${ds[ds.length - 1]}` : '';
+    // 문항별 집계
+    const stat = Q.map((q, i) => {
+      const c = [0, 0, 0, 0, 0, 0]; let s = 0, k = 0;
+      for (const r of ROWS) { const v = r.q[i]; if (v) { c[v]++; s += v; k++; } }
+      return { i, q, c, n: k, avg: k ? s / k : 0, pos: k ? (c[4] + c[5]) / k : 0 };
+    });
+    const all = stat.reduce((a, s) => ({ s: a.s + s.avg * s.n, n: a.n + s.n, p: a.p + s.c[4] + s.c[5] }), { s: 0, n: 0, p: 0 });
+    $('#kAvg').textContent = all.n ? (all.s / all.n).toFixed(2) : '-';
+    $('#kPos').textContent = all.n ? pct(all.p, all.n) + '%' : '-';
+    const low = [...stat].filter(s => s.n).sort((a, b) => a.avg - b.avg)[0];
+    if (low) { $('#kLow').textContent = low.q[1]; $('#kLowS').textContent = `${low.q[2]} · 평균 ${low.avg.toFixed(2)} · 긍정 ${pct(low.c[4] + low.c[5], low.n)}%`; }
+    // 리커트 막대
+    let html = '', g = '';
+    for (const s of stat) {
+      if (s.q[2] !== g) { g = s.q[2]; html += `<div class="grp">${esc(g)}</div>`; }
+      const segs = [5, 4, 3, 2, 1].map(v => s.c[v] ? `<span class="seg l${v}" style="flex:${s.c[v]}" title="${esc(Object.keys(SCORE)[5 - v])} ${s.c[v]}명 (${pct(s.c[v], s.n)}%)">${pct(s.c[v], s.n) >= 8 ? s.c[v] : ''}</span>` : '').join('');
+      html += `<div class="q">${esc(s.q[1])}</div><div class="bar">${segs}</div><div class="avg${s.avg < 4 ? ' low' : ''}">${s.n ? s.avg.toFixed(2) : '-'}</div>`;
+    }
+    $('#likert').innerHTML = html;
+    // 표
+    $('#tbl').innerHTML = `<table><thead><tr><th>문항</th><th>응답</th><th>매우 그렇다</th><th>그렇다</th><th>보통</th><th>그렇지 않다</th><th>전혀</th><th>평균</th><th>긍정</th></tr></thead><tbody>`
+      + stat.map(s => `<tr><td>${esc(s.q[1])}</td><td>${s.n}</td><td>${s.c[5]}</td><td>${s.c[4]}</td><td>${s.c[3]}</td><td>${s.c[2]}</td><td>${s.c[1]}</td><td>${s.avg.toFixed(2)}</td><td>${pct(s.c[4] + s.c[5], s.n)}%</td></tr>`).join('') + '</tbody></table>';
+    // 영역별 평균
+    const areas = [...new Set(Q.map(q => q[2]))].map(a => { const ss = stat.filter(s => s.q[2] === a && s.n); const n = ss.reduce((x, s) => x + s.n, 0); return { name: a, v: n ? ss.reduce((x, s) => x + s.avg * s.n, 0) / n : 0 }; });
+    $('#area').innerHTML = areas.map(a => `<div class="n">${esc(a.name)}</div><div class="t"><i style="width:${a.v / 5 * 100}%"></i></div><div class="c">${a.v.toFixed(2)}</div>`).join('');
+    // 경력 · 소속
+    const cnt = (f, order) => { const m = new Map(); for (const r of ROWS) { const k = f(r) || '(미기재)'; m.set(k, (m.get(k) || 0) + 1); } let a = [...m]; a = order ? a.sort((x, y) => (order.indexOf(x[0]) + 1 || 99) - (order.indexOf(y[0]) + 1 || 99)) : a.sort((x, y) => y[1] - x[1]); return a; };
+    const hb = (el, a) => { const mx = Math.max(...a.map(x => x[1]), 1); $(el).innerHTML = a.map(([k, v]) => `<div class="n" title="${esc(k)}">${esc(k)}</div><div class="t"><i style="width:${v / mx * 100}%"></i></div><div class="c">${v}</div>`).join(''); };
+    hb('#career', cnt(r => r.career, CAREER)); hb('#dept', cnt(r => r.dept));
+    // 자유 의견 (소속만 표시)
+    const fb = (el, key, nEl) => { const a = ROWS.filter(r => !skip(r[key])); $(nEl).textContent = `(${a.length}건)`; $(el).innerHTML = a.map(r => `<div class="it"><small>${esc(r.dept)}</small>${esc(r[key])}</div>`).join('') || '<p class="muted">없음</p>'; };
+    fb('#good', 'good', '#nGood'); fb('#bad', 'bad', '#nBad');
+    $('#foot').textContent = `집계 ${new Date().toLocaleString('ko-KR')} · 응답 ${N}건 · 점수 환산: 매우 그렇다 5, 그렇다 4, 보통이다 3, 그렇지 않다 2, 전혀 그렇지 않다 1 · 빈칸은 평균에서 제외`;
+  }
+  $('#again').addEventListener('click', () => $('#start').classList.toggle('hide'));
+  $('#tbtn').addEventListener('click', () => { const t = $('#tbl'); t.classList.toggle('hide'); $('#tbtn').textContent = t.classList.contains('hide') ? '표로 보기' : '표 닫기'; });
+  $('#pbtn').addEventListener('click', () => print());
+  const drop = $('#start');
+  $('#file').addEventListener('change', e => load(e.target.files));
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => load(e.dataTransfer.files));
+  if (Array.isArray(window.SURVEY_TEST_ROWS)) { // 화면 점검용: 파싱된 행 배열을 바로 넣어 그린다
+    ROWS = window.SURVEY_TEST_ROWS.map(r => ({ id: r[0], date: ymd(r[2] || r[1]), dept: deptOf(r[4]), career: r[6], q: Q.map((_, i) => SCORE[r[7 + i]] || 0), raw: [], good: r[19], bad: r[20] }));
+    $('#start').classList.add('hide'); ['chip', 'again', 'tbtn', 'pbtn', 'app'].forEach(i => $('#' + i).classList.remove('hide')); render(1);
+  }
+  /*WEB{*/
+  // 대시보드 HTML 내려받기 (웹에서만): 웹 전용 부분을 잘라 낸 이 페이지 + SheetJS(base64)를 파일 하나로. 회사 PC에서 엑셀만 올려 쓰는 용도
+  $('#dlHtml').addEventListener('click', async () => {
+    const b = $('#dlHtml'); b.disabled = true; const old = b.textContent; b.textContent = '만드는 중…';
+    try {
+      const get = async (u, k) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' HTTP ' + r.status); return r[k](); };
+      const [raw, lib] = await Promise.all([get(location.pathname, 'text'), get('/lab/vendor/xlsx.full.min.js', 'arrayBuffer')]);
+      const page = raw.replace(/<!--WEB\{-->[\s\S]*?<!--\}WEB-->/g, '').replace(/\/\*WEB\{\*\/[\s\S]*?\/\*\}WEB\*\//g, '');
+      if (/WEB\{|\}WEB/.test(page)) throw new Error('웹 전용 표시가 짝이 맞지 않습니다');
+      const u = new Uint8Array(lib); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+      const at = page.indexOf('<script>'); if (at < 0) throw new Error('페이지 원본 형식이 다릅니다');
+      const out = page.slice(0, at) + '<script>window.SURVEY_LOCAL=true;<\/script><script type="text/plain" id="xlsxsrc">' + btoa(s) + '<\/script>' + page.slice(at);
+      const url = URL.createObjectURL(new Blob([out], { type: 'text/html' })), a = document.createElement('a');
+      a.href = url; a.download = '교육만족도_대시보드.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { alert('대시보드 HTML을 만들지 못했습니다: ' + e.message); }
+    b.disabled = false; b.textContent = old;
+  });
+  /*}WEB*/
+})();
+</script>
+</body>
+</html>
