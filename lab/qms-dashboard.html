@@ -171,8 +171,8 @@ details summary{cursor:pointer;font-weight:700}
       <input type="password" id="sPw" autocomplete="off" placeholder="파일 암호" aria-label="파일 암호">
       <div class="btns"><button type="submit" class="pri" data-act="view">샘플로 보기</button><button type="submit" data-act="save">샘플 원본 내려받기</button></div>
       <span class="muted" style="font-size:13px">샘플 원본: 2026년 QMS 원본 3개(정시성 제외 9,014건, 12-08 13시 내려받기, 12-09 1건 삭제)에 v23 현상·원인과 반복 소액 열(Repeat Group·Repeat Count·Trivial Y/N)을 넣고, Irre. Detail의 양식 글은 지우고 빈 Detail은 Impact로 채운 파일(Detail Fix 열)</span>
-      <div class="btns"><button type="submit" data-act="xlsm">유형 체계 엑셀 v23 내려받기</button></div>
-      <span class="muted" style="font-size:13px">QMS_부적합유형_최종안_v23.xlsm (약 3.7MB, 2026-12-08 13시 내려받기 기준, 12-14 수정: CY Cost 자동 생성 1,163건은 현상 O1 + 장기체화 전용 원인 Y1~Y8, 운영 여건·외부 영향 합침(R1~R6), D3 신규, 매칭불가 4,226건): 현상 20 × 원인 31 + 장기체화 전용 8 체계와 보고 카테고리, 현상×원인 표(대분류로 접어 둠), AI 판정 규칙, 전체 리스트, 매칭불가 리스트(추천 원인), 반복 소액(Trivial). 매크로가 있어 내려받은 뒤 파일 오른쪽 클릭 → 속성 → 차단 해제를 체크하고 여세요.</span>
+      <div class="btns"><button type="submit" data-act="xlsm">유형 체계 엑셀 v24 내려받기</button></div>
+      <span class="muted" style="font-size:13px">QMS_부적합유형_최종안_v24.xlsm (약 3.8MB, 2026-12-08 13시 내려받기 기준, 12-14 수정: CY Cost 자동 생성 1,163건은 현상 O1 + 장기체화 전용 원인 Y1~Y8, 운영 여건·외부 영향 합침(R1~R6), D3 신규, 매칭불가 4,226건, 개발 전달용 변경 내역·신규 코드 목록 시트): 현상 20 × 원인 31 + 장기체화 전용 8 체계와 보고 카테고리, 현상×원인 표(대분류로 접어 둠), AI 판정 규칙, 전체 리스트, 매칭불가 리스트(추천 원인), 반복 소액(Trivial). 매크로가 있어 내려받은 뒤 파일 오른쪽 클릭 → 속성 → 차단 해제를 체크하고 여세요.</span>
     </form><!--}WEB-->
   </div>
 
@@ -225,7 +225,7 @@ details summary{cursor:pointer;font-weight:700}
         <h2 id="tTitle">반복 소액(Trivial) 묶음</h2>
         <span class="note">줄을 누르면 아래 목록에 그 묶음의 건이 나옵니다</span>
       </div>
-      <p class="note" style="margin:0 0 10px">같은 등록자(Registrant ID)·같은 Irre. Reason·같은 등록 국가에서 제목·내용이 거의 같은 건이 3건 이상이면 반복 묶음, 그중 실제 손실 USD 500 이하가 Trivial입니다. Irre. Detail의 양식 글은 빼고, 빈 Detail은 Impact로 채워 비교합니다. 묶음 번호는 유형 체계 엑셀 v23과 같습니다. 대표 Irre. No.를 더블클릭하면 QMS 상세가 열립니다.</p>
+      <p class="note" style="margin:0 0 10px">같은 등록자(Registrant ID)·같은 Irre. Reason·같은 등록 국가에서 제목·내용이 거의 같은 건이 3건 이상이면 반복 묶음, 그중 실제 손실 USD 500 이하가 Trivial입니다. Irre. Detail의 양식 글은 빼고, 빈 Detail은 Impact로 채워 비교합니다. 묶음 번호는 유형 체계 엑셀 v24와 같습니다. 대표 Irre. No.를 더블클릭하면 QMS 상세가 열립니다.</p>
       <div class="list" style="max-height:440px"><table id="trv" class="trv"></table></div>
     </div>
 
@@ -420,7 +420,7 @@ const TAX = /* 체계 v23 (2026-12-14 운영 여건·외부 영향 합침: X1~X3
     try {
       if (act === 'xlsm') {
         msg('엑셀 파일을 받아 푸는 중…');
-        const f = await unlock({ file: '/lab/files/qms-taxonomy.bin', name: 'QMS_부적합유형_최종안_v23.xlsm' }, pw);
+        const f = await unlock({ file: '/lab/files/qms-taxonomy.bin', name: 'QMS_부적합유형_최종안_v24.xlsm' }, pw);
         const url = URL.createObjectURL(new Blob([f], { type: 'application/vnd.ms-excel.sheet.macroEnabled.12' })), a = document.createElement('a');
         a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
         msg('유형 체계 엑셀을 내려받았습니다. 속성 → 차단 해제 후 여세요.', 'ok'); sessionStorage.setItem(PWKEY, pw); return;
