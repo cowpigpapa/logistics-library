@@ -20,6 +20,7 @@
         + '<a href="/term-review">용어 검수표<small>바뀐 용어 판정</small></a>'
         + '<a href="/linkcheck">링크 점검<small>문서 속 바깥 링크 상태</small></a>'
         + '<a href="/share/qms-register">QMS 화면 시안<small>Irregularity Register (한글 · English · PNG)</small></a>'
+        + '<a href="/share/qms-type-pick">현상·원인 선택 시안<small>Register 부적합 유형 칸의 선택 창</small></a>'
         + '<a href="/lab/qms-dashboard">QMS 부적합 분석<small>현상×원인 대시보드 · 유형 체계 엑셀 (암호)</small></a>'
         + '<a href="/lab/reade">ReadE<small>영어 읽기 크롬 확장 내려받기</small></a></div></details>');
     }
