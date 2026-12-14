@@ -147,6 +147,19 @@
       ]
     },
     {
+      "source": "/(edit-log|edit-log.json)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
       "source": "/case-review",
       "headers": [
         {

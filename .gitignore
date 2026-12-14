@@ -6,3 +6,6 @@ FREEBUFF_CODE_REVIEW.md
 research/
 translate/
 __pycache__/
+
+# 배포 때 tools/edit_log.js가 git 기록에서 만든다
+edit-log.json

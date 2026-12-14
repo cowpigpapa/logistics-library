@@ -47,6 +47,7 @@ jobs:
           python tools/prerender.py
           python tools/prerender.py --check
           python tools/check_links.py
+          node tools/edit_log.js
 
       - name: Deploy to Vercel
         env:
