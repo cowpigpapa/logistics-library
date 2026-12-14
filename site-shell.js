@@ -9,15 +9,21 @@
 })();
 
 (function () {
-  // 관리자 키가 저장된 브라우저(운영자)에서만 머리줄에 관리 메뉴를 붙인다. 아래의 메뉴 열고 닫기 처리보다 먼저 붙여야 같이 묶인다.
+  // 관리자 키가 저장된 브라우저(운영자)에서만 머리줄에 관리 · 실험실 메뉴를 붙인다. 아래의 메뉴 열고 닫기 처리보다 먼저 붙여야 같이 묶인다.
+  // 관리 = LL 일, 실험실 = LL과 관계없는 도구 · 작업 중인 화면 (2026-12-14 운영자 결정)
   try {
     const nav = document.querySelector('.main-nav');
     if (nav && localStorage.getItem('ll-admin-key') && !nav.querySelector('.nav-admin')) {
       nav.insertAdjacentHTML('beforeend', '<details class="nav-group nav-admin"><summary>관리</summary><div class="menu-list">'
         + '<a href="/case-review">사례 선별표<small>포워더 점검 사례 넣기·보류·빼기</small></a>'
         + '<a href="/term-review">용어 검수표<small>바뀐 용어 판정</small></a>'
-        + '<a href="/linkcheck">링크 점검<small>문서 속 바깥 링크 상태</small></a>'
-        + '<a href="/lab">실험실<small>LL과 관계없는 도구 · 작업 중인 화면</small></a></div></details>');
+        + '<a href="/linkcheck">링크 점검<small>문서 속 바깥 링크 상태</small></a></div></details>'
+        + '<details class="nav-group nav-admin nav-lab"><summary>실험실</summary><div class="menu-list">'
+        + '<a href="/share/qms-register">QMS 화면 시안<small>Irregularity Register (한글 · English · PNG), 현상·원인 선택 창</small></a>'
+        + '<a href="/lab/qms-dashboard">QMS 부적합 분석<small>현상×원인 대시보드 · 유형 체계 엑셀 (암호)</small></a>'
+        + '<a href="/csat-radar">고객만족도 레이더<small>조직별 항목 점수·전년·경쟁사 비교</small></a>'
+        + '<a href="/promo-codes">프로모션 코드함<small>다른 앱의 광고 제거 코드 사용 표시</small></a>'
+        + '<a href="/lab/reade">ReadE<small>영어 읽기 크롬 확장 내려받기</small></a></div></details>');
     }
   } catch (_) {}
   // 관리자 키가 저장된 브라우저에서는 자료실 문서를 화면에서 바로 고치는 도구(doc-editor.js)를 붙인다.
