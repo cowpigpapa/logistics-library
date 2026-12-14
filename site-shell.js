@@ -20,6 +20,16 @@
         + '<a href="/lab">실험실<small>LL과 관계없는 도구 · 작업 중인 화면</small></a></div></details>');
     }
   } catch (_) {}
+  // 관리자 키가 저장된 브라우저에서는 자료실 문서를 화면에서 바로 고치는 도구(doc-editor.js)를 붙인다.
+  try {
+    if (localStorage.getItem('ll-admin-key') && location.pathname.startsWith('/library')
+        && !/[?&]capture=1/.test(location.search) && !document.querySelector('script[src^="/doc-editor.js"]')) {
+      const s = document.createElement('script');
+      s.src = '/doc-editor.js?v=20261214-01';
+      s.defer = true;
+      (document.body || document.head).append(s);
+    }
+  } catch (_) {}
   // 색인 페이지 안에 끼워 열린 도구(?embed=1)는 머리줄·푸터 없이 보여 준다.
   try { if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('is-embed'); } catch (_) {}
   // 옛 카테고리 화면(#libraryView)은 합쳐진 문서·없는 문서 주소로만 열린다. 새 화면으로 넘긴다:

@@ -121,6 +121,19 @@
       ]
     },
     {
+      "source": "/(doc-editor|doc-edit-core).js",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
       "source": "/term-review",
       "headers": [
         {
@@ -408,6 +421,9 @@
     }
   ],
   "functions": {
+    "api/doc-edit.js": {
+      "maxDuration": 30
+    },
     "api/check-links.js": {
       "maxDuration": 90
     },

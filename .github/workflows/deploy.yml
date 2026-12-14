@@ -1,0 +1,56 @@
+# main에 push되면(웹 수정 커밋 포함) 저장소의 커밋된 파일만으로 빌드해 logistics.onharu.app에 배포한다.
+# 커밋하지 않은 파일(포워더 점검 사례 fw-* 등)은 여기 없으므로 배포에 들어가지 않는다.
+# 빌드 결과는 저장소에 다시 커밋하지 않는다(로컬 빌드와 충돌하지 않게).
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONIOENCODING: utf-8
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # prerender.py가 문서별 마지막 커밋 날짜를 쓴다
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Python packages
+        run: pip install pillow
+
+      - name: Build
+        run: |
+          python tools/build_cases.py
+          python tools/images.py
+          python tools/library_index.py
+          python tools/build_home.py || python tools/build_home.py
+          python tools/prerender.py
+          python tools/prerender.py --check
+          python tools/check_links.py
+
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: team_Nw734LmZxzzPIiSwoEDoEW0P
+          VERCEL_PROJECT_ID: prj_cfXo09WCX1ihoBwqd7EU2acLjCbw
+        run: npx -y vercel@50 deploy --prod --yes --token "$VERCEL_TOKEN"
