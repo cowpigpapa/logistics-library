@@ -74,6 +74,13 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:right;font-
 th:first-child,td:first-child{text-align:left}
 th{background:#f4f6f8;font-weight:600;color:var(--muted)}
 .foot{font-size:12px;color:var(--muted)}
+/* 왼쪽 문항 분포와 오른쪽 세 상자의 위아래 끝을 맞춘다. 남는 높이는 각 상자 안 줄 간격으로 나눈다 */
+.main{align-items:stretch}
+.main>.card{display:flex;flex-direction:column}
+.main>.card>.lk{flex:1;align-content:space-between}
+.side{display:flex;flex-direction:column;gap:12px}
+.side>.card{flex:1 1 auto;display:flex;flex-direction:column}
+.side>.card>.hb{flex:1;align-content:space-between}
 .voc{display:grid;gap:10px}
 .vocT{margin:6px 0 0;font-size:17px}
 /* 인쇄 · PDF: A4 가로 2장. 1페이지 = 조사 결과(KPI·문항 분포·영역·경력·소속), 2페이지 = VOC */
@@ -90,7 +97,7 @@ th{background:#f4f6f8;font-weight:600;color:var(--muted)}
   .kpi{padding:6px 10px}.kpi .k,.kpi .s{font-size:10px}.kpi .v{font-size:20px}
   #kLow{font-size:14px!important}
   .grid2{grid-template-columns:1.7fr 1fr!important;gap:6px}
-  .grid2>div{gap:6px!important}
+  .side{gap:6px}
   .lk{gap:2px 8px;font-size:11px;grid-template-columns:minmax(130px,190px) 1fr 40px}
   .lk .bar{height:15px}.lk .seg{font-size:9.5px}
   .lk .grp{margin-top:2px;padding-top:2px;font-size:10px}
@@ -138,14 +145,14 @@ th{background:#f4f6f8;font-weight:600;color:var(--muted)}
       <div class="card kpi"><div class="k">긍정 응답 비율</div><div class="v" id="kPos">-</div><div class="s">그렇다 + 매우 그렇다</div></div>
       <div class="card kpi"><div class="k">가장 낮은 문항</div><div class="v" id="kLow" style="font-size:18px">-</div><div class="s" id="kLowS"></div></div>
     </div>
-    <div class="grid2">
+    <div class="grid2 main">
       <div class="card">
         <h2>문항별 응답 분포</h2>
         <div id="likert" class="lk"></div>
         <div class="legend"><span><i style="background:var(--l5)"></i>매우 그렇다</span><span><i style="background:var(--l4)"></i>그렇다</span><span><i style="background:var(--l3)"></i>보통이다</span><span><i style="background:var(--l2)"></i>그렇지 않다</span><span><i style="background:var(--l1)"></i>전혀 그렇지 않다</span><span>· 오른쪽 숫자는 5점 환산 평균, 4.0 미만은 빨강</span></div>
         <div id="tbl" class="hide" style="margin-top:12px"></div>
       </div>
-      <div style="display:grid;gap:12px;align-content:start">
+      <div class="side">
         <div class="card"><h2>영역별 평균</h2><div id="area" class="hb"></div></div>
         <div class="card"><h2>응답자 경력</h2><div id="career" class="hb"></div></div>
         <div class="card"><h2>응답자 소속</h2><div id="dept" class="hb"></div></div>
@@ -258,7 +265,10 @@ th{background:#f4f6f8;font-weight:600;color:var(--muted)}
     // 경력 · 소속
     const cnt = (f, order) => { const m = new Map(); for (const r of ROWS) { const k = f(r) || '(미기재)'; m.set(k, (m.get(k) || 0) + 1); } let a = [...m]; a = order ? a.sort((x, y) => (order.indexOf(x[0]) + 1 || 99) - (order.indexOf(y[0]) + 1 || 99)) : a.sort((x, y) => y[1] - x[1]); return a; };
     const hb = (el, a) => { const mx = Math.max(...a.map(x => x[1]), 1); $(el).innerHTML = a.map(([k, v]) => `<div class="n" title="${esc(k)}">${esc(k)}</div><div class="t"><i style="width:${v / mx * 100}%"></i></div><div class="c">${v}</div>`).join(''); };
-    hb('#career', cnt(r => r.career, CAREER)); hb('#dept', cnt(r => r.dept));
+    hb('#career', cnt(r => r.career, CAREER));
+    // 소속은 8개를 넘으면 상위 7개 + '그 외 N개 팀'으로 묶어 오른쪽 상자가 지나치게 길어지지 않게 한다
+    let dp = cnt(r => r.dept); if (dp.length > 8) dp = [...dp.slice(0, 7), [`그 외 ${dp.length - 7}개 팀`, dp.slice(7).reduce((x, d) => x + d[1], 0)]];
+    hb('#dept', dp);
     // 자유 의견 (소속만 표시)
     const fb = (el, key, nEl) => { const a = ROWS.filter(r => !skip(r[key])); $(nEl).textContent = `(${a.length}건)`; $(el).innerHTML = a.map(r => `<div class="it"><small>${esc(r.dept)}</small>${esc(r[key])}</div>`).join('') || '<p class="muted">없음</p>'; };
     fb('#good', 'good', '#nGood'); fb('#bad', 'bad', '#nBad');
