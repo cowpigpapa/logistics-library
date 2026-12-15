@@ -74,10 +74,36 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:right;font-
 th:first-child,td:first-child{text-align:left}
 th{background:#f4f6f8;font-weight:600;color:var(--muted)}
 .foot{font-size:12px;color:var(--muted)}
+.voc{display:grid;gap:10px}
+.vocT{margin:6px 0 0;font-size:17px}
+/* 인쇄 · PDF: A4 가로 2장. 1페이지 = 조사 결과(KPI·문항 분포·영역·경력·소속), 2페이지 = VOC */
 @media print{
-  body{background:#fff}.lab-bar,.tools,.drop,#again,#dlHtml,#tbtn{display:none!important}
-  .wrap{max-width:none;padding:0;gap:8px}.card{box-shadow:none;break-inside:avoid;padding:10px 12px}
-  .fb{max-height:none;overflow:visible}@page{size:A4 landscape;margin:10mm}
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lab-bar,.tools,.drop,#again,#dlHtml,#tbtn,#tbl,#msg{display:none!important}
+  .wrap{max-width:none;padding:0;gap:6px}
+  #app{gap:6px!important}
+  h1{font-size:18px}.top p{font-size:11px}
+  h2{font-size:12.5px;margin:0 0 4px}
+  .card{box-shadow:none;break-inside:avoid;padding:7px 10px;border-radius:6px}
+  .kpis{grid-template-columns:repeat(4,1fr)!important;gap:6px}
+  .kpi{padding:6px 10px}.kpi .k,.kpi .s{font-size:10px}.kpi .v{font-size:20px}
+  #kLow{font-size:14px!important}
+  .grid2{grid-template-columns:1.7fr 1fr!important;gap:6px}
+  .grid2>div{gap:6px!important}
+  .lk{gap:2px 8px;font-size:11px;grid-template-columns:minmax(130px,190px) 1fr 40px}
+  .lk .bar{height:15px}.lk .seg{font-size:9.5px}
+  .lk .grp{margin-top:2px;padding-top:2px;font-size:10px}
+  .legend{margin-top:5px;font-size:10px;gap:10px}.legend i{width:9px;height:9px}
+  .hb{gap:2px 8px;font-size:11px}.hb .t{height:12px}
+  .foot{font-size:9.5px}
+  .voc{break-before:page;gap:6px}
+  .vocT{margin:0;font-size:16px}
+  .voc .grid2{grid-template-columns:1fr 1fr!important}
+  .voc .card{break-inside:auto}
+  .fb{max-height:none;overflow:visible;gap:0}
+  .fb .it{padding:2px 0;font-size:10px;line-height:1.35;border:0;border-bottom:1px solid var(--grid);border-radius:0;background:none;break-inside:avoid}
+  .fb .it small{font-size:9px;padding:0 5px}
 }
 </style>
 </head>
@@ -108,7 +134,7 @@ th{background:#f4f6f8;font-weight:600;color:var(--muted)}
   <div id="app" class="hide" style="display:grid;gap:12px">
     <div class="kpis">
       <div class="card kpi"><div class="k">응답 수</div><div class="v" id="kN">-</div><div class="s" id="kDate"></div></div>
-      <div class="card kpi"><div class="k">종합 만족도 (5점 만점)</div><div class="v" id="kAvg">-</div><div class="s">12개 문항 평균 · 매우 그렇다 5 ~ 전혀 그렇지 않다 1</div></div>
+      <div class="card kpi"><div class="k">종합 만족도 (5점 만점)</div><div class="v" id="kAvg">-</div><div class="s">12개 문항 평균 · 매우 그렇다 = 5점</div></div>
       <div class="card kpi"><div class="k">긍정 응답 비율</div><div class="v" id="kPos">-</div><div class="s">그렇다 + 매우 그렇다</div></div>
       <div class="card kpi"><div class="k">가장 낮은 문항</div><div class="v" id="kLow" style="font-size:18px">-</div><div class="s" id="kLowS"></div></div>
     </div>
@@ -125,11 +151,14 @@ th{background:#f4f6f8;font-weight:600;color:var(--muted)}
         <div class="card"><h2>응답자 소속</h2><div id="dept" class="hb"></div></div>
       </div>
     </div>
-    <div class="grid2" style="grid-template-columns:1fr 1fr">
-      <div class="card"><h2>만족스러웠던 점 <span class="muted" id="nGood"></span></h2><div id="good" class="fb"></div></div>
-      <div class="card"><h2>개선이 필요한 점 <span class="muted" id="nBad"></span></h2><div id="bad" class="fb"></div></div>
-    </div>
     <p class="foot" id="foot"></p>
+    <section class="voc">
+      <h2 class="vocT">VOC (자유 의견)</h2>
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div class="card"><h2>만족스러웠던 점 <span class="muted" id="nGood"></span></h2><div id="good" class="fb"></div></div>
+        <div class="card"><h2>개선이 필요한 점 <span class="muted" id="nBad"></span></h2><div id="bad" class="fb"></div></div>
+      </div>
+    </section>
   </div>
 </div>
 
