@@ -6,6 +6,7 @@ Option Explicit
 ' 칸 값은 맨 앞 코드(C2, P4, 22 등)로 읽고, 코드가 없으면 항목 이름(한/영)으로 찾는다.
 ' 못 읽은 값은 '(읽지 못함)'으로 세고, 표 아래에 값별 건수를 붙인다.
 ' 표는 대분류만 보이게 접어 둔다. 행 왼쪽·열 위의 + 를 누르면 항목이 펼쳐진다.
+' v2 (2026-12-22): 시작할 때 ScreenUpdateFalse, 끝날 때(오류가 나도) ScreenUpdateTrue를 부른다. 두 Sub는 다른 모듈에 있어야 한다.
 
 Private Const OCC_SHEET As String = "현상체계"
 Private Const CAU_SHEET As String = "원인체계"
@@ -32,14 +33,25 @@ Public Sub MakeCrossTable()
     End If
 End Sub
 
-' 표를 만들고 결과 문구를 돌려준다 (앞이 "!"면 실패). quiet = True면 화면 갱신만 끄고 대화상자는 띄우지 않는다
+' 표를 만들고 결과 문구를 돌려준다 (앞이 "!"면 실패). 대화상자는 띄우지 않는다 (MakeCrossTable이 띄움)
 Public Function BuildCrossTable(ByVal quiet As Boolean) As String
+    ScreenUpdateFalse
+    On Error GoTo Fail
+    BuildCrossTable = BuildCore()
+    ScreenUpdateTrue
+    Exit Function
+Fail:
+    BuildCrossTable = "!실행 중 오류: " & Err.Description
+    ScreenUpdateTrue
+End Function
+
+Private Function BuildCore() As String
     Dim raw As Worksheet, hr As Long, cO As Long, cC As Long, cK As Long
     Dim taxO As Tax, taxC As Tax
     Set WB = ActiveWorkbook
-    If Not ReadTax(OCC_SHEET, taxO) Then BuildCrossTable = "!" & OCC_SHEET & " 시트(1행 머리: 대분류·코드·항목)를 찾지 못했습니다.": Exit Function
-    If Not ReadTax(CAU_SHEET, taxC) Then BuildCrossTable = "!" & CAU_SHEET & " 시트(1행 머리: 대분류·코드·항목)를 찾지 못했습니다.": Exit Function
-    If Not FindRaw(raw, hr, cO, cC, cK) Then BuildCrossTable = "!머리 행에 Occurence(또는 Occurrence)와 Cause 열이 있는 raw 시트를 찾지 못했습니다.": Exit Function
+    If Not ReadTax(OCC_SHEET, taxO) Then BuildCore = "!" & OCC_SHEET & " 시트(1행 머리: 대분류·코드·항목)를 찾지 못했습니다.": Exit Function
+    If Not ReadTax(CAU_SHEET, taxC) Then BuildCore = "!" & CAU_SHEET & " 시트(1행 머리: 대분류·코드·항목)를 찾지 못했습니다.": Exit Function
+    If Not FindRaw(raw, hr, cO, cC, cK) Then BuildCore = "!머리 행에 Occurence(또는 Occurrence)와 Cause 열이 있는 raw 시트를 찾지 못했습니다.": Exit Function
 
     ' --- raw 읽기 ---
     Dim lastR As Long, t As Long
@@ -50,7 +62,7 @@ Public Function BuildCrossTable(ByVal quiet As Boolean) As String
         t = raw.Cells(raw.Rows.Count, cK).End(xlUp).Row
         If t > lastR Then lastR = t
     End If
-    If lastR <= hr Then BuildCrossTable = "!" & raw.Name & " 시트에 데이터가 없습니다.": Exit Function
+    If lastR <= hr Then BuildCore = "!" & raw.Name & " 시트에 데이터가 없습니다.": Exit Function
 
     Dim vO As Variant, vC As Variant, vK As Variant
     vO = ColVals(raw, hr + 1, lastR, cO)
@@ -79,7 +91,7 @@ Public Function BuildCrossTable(ByVal quiet As Boolean) As String
         totC(kc) = totC(kc) + 1
 NextRow:
     Next
-    If n = 0 Then BuildCrossTable = "!" & raw.Name & " 시트에 데이터가 없습니다.": Exit Function
+    If n = 0 Then BuildCore = "!" & raw.Name & " 시트에 데이터가 없습니다.": Exit Function
 
     ' --- 행·열 목록: Array(머리, 위 칸/부제, 종류 g·i·x, 코드들 "A|B") ---
     Dim cols As New Collection, rws As New Collection, g As Variant, cd As Variant, ks As String
@@ -140,9 +152,7 @@ NextRow:
     out(nR, nC) = n
 
     ' --- 시트 쓰기 ---
-    Dim ws As Worksheet, su As Boolean
-    su = Application.ScreenUpdating
-    Application.ScreenUpdating = False
+    Dim ws As Worksheet
     On Error Resume Next
     Set ws = WB.Worksheets(OUT_SHEET)
     On Error GoTo 0
@@ -253,9 +263,8 @@ NextRow:
     ActiveWindow.FreezePanes = True
     ws.Range("A1").Select
     On Error GoTo 0
-    Application.ScreenUpdating = su
 
-    BuildCrossTable = OUT_SHEET & " 시트를 만들었습니다 (" & raw.Name & " 시트 " & Format$(n, "#,##0") & "건" & _
+    BuildCore = OUT_SHEET & " 시트를 만들었습니다 (" & raw.Name & " 시트 " & Format$(n, "#,##0") & "건" & _
         IIf(nUo + nUc > 0, ", 읽지 못함: 현상 " & Format$(nUo, "#,##0") & "건·원인 " & Format$(nUc, "#,##0") & "건 → 표 아래 목록", "") & ")."
 End Function
 
