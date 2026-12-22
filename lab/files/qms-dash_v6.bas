@@ -1,11 +1,12 @@
 Attribute VB_Name = "QmsDash"
 Option Explicit
-' QMS 대시보드 (2026-12-22, v5)
+' QMS 대시보드 (2026-12-22, v6)
 ' 현상×원인 표 모듈(QmsCross)과 따로 쓰는 모듈. 이 모듈만 있어도 돌아간다 (공통 함수는 이 안에 따로 들어 있음).
 ' 실행: Alt+F8 → MakeQmsDashboard. ScreenUpdateFalse·ScreenUpdateTrue는 다른 모듈에 있어야 한다.
 ' raw 머리는 이름으로 찾는다 (열 추가·삭제·순서 변경 무관). 없는 열은 그 카드·표만 빠지고 맨 위 기준 줄에 '없는 열'로 적힌다.
-' raw 시트는 QmsCross가 마지막에 표를 만든 시트(숨은 이름 QmsCrossRaw)를 먼저 쓰고, 없으면 지금 시트부터 찾는다.
+' raw라는 이름의 시트만 읽는다 (v6).
 
+Private Const RAW_SHEET As String = "raw"      ' 이 이름의 시트만 raw로 읽는다 (대소문자 무관)
 Private Const OCC_SHEET As String = "현상체계"
 Private Const CAU_SHEET As String = "원인체계"
 Private Const OUT_SHEET As String = "현상×원인"
@@ -769,18 +770,14 @@ Private Function ReadTax(ByVal nm As String, tx As Tax) As Boolean
     ReadTax = tx.codes.Count > 0
 End Function
 
-' raw 시트 찾기: 지금 시트부터, 1~10행에서 Occurence(Occurrence)·Cause 머리가 있는 시트 ('추출 …' 시트는 뺌)
+' raw 시트 읽기: 이름이 RAW_SHEET인 시트만 본다 (대소문자 무관)
 Private Function FindRaw(raw As Worksheet, hr As Long, cO As Long, cC As Long, cK As Long) As Boolean
-    Dim sh As Worksheet, cand As New Collection
-    If TypeName(WB.ActiveSheet) = "Worksheet" Then cand.Add WB.ActiveSheet
-    For Each sh In WB.Worksheets
-        cand.Add sh
-    Next
-    For Each sh In cand
-        If sh.Name <> OCC_SHEET And sh.Name <> CAU_SHEET And sh.Name <> OUT_SHEET And sh.Name <> DASH_SHEET And Left$(sh.Name, Len(EX_PREFIX)) <> EX_PREFIX Then
-            If HeaderOf(sh, hr, cO, cC, cK) Then Set raw = sh: FindRaw = True: Exit Function
-        End If
-    Next
+    Dim sh As Worksheet
+    On Error Resume Next
+    Set sh = WB.Worksheets(RAW_SHEET)
+    On Error GoTo 0
+    If sh Is Nothing Then Exit Function
+    If HeaderOf(sh, hr, cO, cC, cK) Then Set raw = sh: FindRaw = True
 End Function
 
 ' 시트의 1~10행에서 Occurence(Occurrence)·Cause·Irre. No. 머리 찾기
@@ -856,11 +853,7 @@ Private Function ColVals(ws As Worksheet, ByVal r1 As Long, ByVal r2 As Long, By
 End Function
 
 Private Function RawName() As String
-    Dim t As String
-    On Error Resume Next
-    t = WB.Names("QmsCrossRaw").RefersTo
-    On Error GoTo 0
-    If Len(t) > 3 Then RawName = Replace(Mid$(t, 3, Len(t) - 3), """""", """")
+    RawName = RAW_SHEET
 End Function
 
 ' 한글은 맑은 고딕, 영어·숫자는 Arial Narrow. 한 칸에 섞여 있으면 한글 글자만 맑은 고딕으로

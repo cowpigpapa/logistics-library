@@ -11,8 +11,10 @@ Option Explicit
 '   A1 [상위 하이라이트 켜기/끄기] 정시성을 뺀 상위 조합 색칠 (항목 × 항목 상위 10칸, 대분류 × 대분류 상위 5칸)
 '   B1 [선택한 칸 원본 추출] 고른 칸(여러 칸 가능)의 raw 행을 '추출 …' 시트로
 ' v5 (2026-12-22): 대시보드는 QmsDash 모듈로 분리 (이 모듈은 현상×원인 표·하이라이트·추출만).
+' v6 (2026-12-22): raw라는 이름의 시트만 읽는다 (다른 시트는 보지 않음)
 '   raw 머리는 이름으로 찾는다 (열 추가·삭제·순서 변경 무관, 이름은 아래 H_ 상수에서 고침)
 
+Private Const RAW_SHEET As String = "raw"      ' 이 이름의 시트만 raw로 읽는다 (대소문자 무관)
 Private Const OCC_SHEET As String = "현상체계"
 Private Const CAU_SHEET As String = "원인체계"
 Private Const OUT_SHEET As String = "현상×원인"
@@ -310,18 +312,14 @@ Private Function ReadTax(ByVal nm As String, tx As Tax) As Boolean
     ReadTax = tx.codes.Count > 0
 End Function
 
-' raw 시트 찾기: 지금 시트부터, 1~10행에서 Occurence(Occurrence)·Cause 머리가 있는 시트 ('추출 …' 시트는 뺌)
+' raw 시트 읽기: 이름이 RAW_SHEET인 시트만 본다 (대소문자 무관)
 Private Function FindRaw(raw As Worksheet, hr As Long, cO As Long, cC As Long, cK As Long) As Boolean
-    Dim sh As Worksheet, cand As New Collection
-    If TypeName(WB.ActiveSheet) = "Worksheet" Then cand.Add WB.ActiveSheet
-    For Each sh In WB.Worksheets
-        cand.Add sh
-    Next
-    For Each sh In cand
-        If sh.Name <> OCC_SHEET And sh.Name <> CAU_SHEET And sh.Name <> OUT_SHEET And sh.Name <> DASH_SHEET And Left$(sh.Name, Len(EX_PREFIX)) <> EX_PREFIX Then
-            If HeaderOf(sh, hr, cO, cC, cK) Then Set raw = sh: FindRaw = True: Exit Function
-        End If
-    Next
+    Dim sh As Worksheet
+    On Error Resume Next
+    Set sh = WB.Worksheets(RAW_SHEET)
+    On Error GoTo 0
+    If sh Is Nothing Then Exit Function
+    If HeaderOf(sh, hr, cO, cC, cK) Then Set raw = sh: FindRaw = True
 End Function
 
 ' 시트의 1~10행에서 Occurence(Occurrence)·Cause·Irre. No. 머리 찾기
@@ -816,11 +814,7 @@ Private Sub SetRawName(ByVal nm As String)
 End Sub
 
 Private Function RawName() As String
-    Dim t As String
-    On Error Resume Next
-    t = WB.Names("QmsCrossRaw").RefersTo
-    On Error GoTo 0
-    If Len(t) > 3 Then RawName = Replace(Mid$(t, 3, Len(t) - 3), """""", """")
+    RawName = RAW_SHEET
 End Function
 
 Private Function UniqueName(ByVal base As String) As String
