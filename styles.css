@@ -562,7 +562,7 @@ main {
    마크업:
    <footer class="site-footer">
      <div class="footer-brand"><strong>사이트 이름</strong><span>한 줄 설명</span></div>
-     <div class="footer-meta"><span>MADE BY JUAN.HJLEE · WITH SUPPORT FROM MARU.DEV</span><small>© 2026 ONHARU. All rights reserved.</small>
+     <div class="footer-meta"><span>MADE BY JUAN.HJLEE · WITH SUPPORT FROM MARU_DEV</span><small>© 2026 ONHARU. All rights reserved.</small>
        <nav class="footer-legal" aria-label="약관 및 개인정보"><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></nav></div>
      <details class="footer-family"><summary>Family Site</summary><div class="menu-list">…</div></details>
    </footer>
