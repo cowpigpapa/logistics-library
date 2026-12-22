@@ -86,7 +86,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
   <header>
     <a class="home" href="/">← Logistics Library</a>
     <h1>프로모션 코드함</h1>
-    <p class="lead">Microsoft Store 프로모션 코드와 온하루 광고 제거 코드를 누가 받았는지, 썼는지 표시해 둡니다. 체크와 메모는 바로 저장됩니다. 코드는 관리자 키가 맞을 때만 불러오고 이 페이지에는 들어 있지 않습니다.</p>
+    <p class="lead">Microsoft Store 프로모션 코드와 온하루 광고 제거 코드 · 장짜기 Pro 코드를 누가 받았는지, 썼는지 표시해 둡니다. 체크와 메모는 바로 저장됩니다. 코드는 관리자 키가 맞을 때만 불러오고 이 페이지에는 들어 있지 않습니다.</p>
   </header>
 
   <form class="keyform" id="keyform" hidden>
@@ -104,6 +104,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
           <button type="button" data-k="all" aria-pressed="true">전체</button>
           <button type="button" data-k="store" aria-pressed="false">Microsoft Store</button>
           <button type="button" data-k="onharu" aria-pressed="false">온하루</button>
+          <button type="button" data-k="jangjjagi" aria-pressed="false">장짜기</button>
         </div>
         <div class="seg" id="useSeg" role="group" aria-label="사용 여부">
           <button type="button" data-f="all" aria-pressed="true">전체</button>
@@ -121,7 +122,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
     <ul class="list" id="list"></ul>
     <section class="add" aria-labelledby="add-h">
       <h2 id="add-h">붙여 넣어 추가</h2>
-      <p>파트너 센터에서 내려받은 표를 머리글째 그대로 붙여 넣거나, 코드만 한 줄에 하나씩 붙여 넣으세요. 이미 있는 코드는 건너뜁니다. Redeemed 칸에 "내꺼"처럼 글자를 적어 두셨으면 메모로 넣고 사용으로 표시합니다. 온하루 코드(ONHARU-XXXX-XXXX-XXXX-XXXX) 파일도 그대로 붙여 넣으면 됩니다.</p>
+      <p>파트너 센터에서 내려받은 표를 머리글째 그대로 붙여 넣거나, 코드만 한 줄에 하나씩 붙여 넣으세요. 이미 있는 코드는 건너뜁니다. Redeemed 칸에 "내꺼"처럼 글자를 적어 두셨으면 메모로 넣고 사용으로 표시합니다. 온하루 코드(ONHARU-XXXX-XXXX-XXXX-XXXX) · 장짜기 코드(JANGJJAGI-XXXX-XXXX-XXXX-XXXX) 파일도 그대로 붙여 넣으면 됩니다.</p>
       <textarea id="paste" spellcheck="false" aria-label="붙여 넣을 내용" placeholder="Product name&#9;Order name&#9;Promotional code&#9;…&#10;remove_ads&#9;FamilyFriends202611&#9;XXXXX-XXXXX-XXXXX-XXXXX-XXXXX&#9;…"></textarea>
       <div class="r"><button type="button" class="btn pri" id="addBtn">추가</button><span class="status" id="addMsg" role="status"></span></div>
     </section>
@@ -149,10 +150,12 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
     return data;
   }
   const ONHARU_LABEL = 'ONHARU 코드', isOnharu = c => /^ONHARU-/.test(c || '');
+  // 2026-12-22 장짜기 Pro 코드(JANGJJAGI-XXXX-XXXX-XXXX-XXXX, 장짜기 앱이 해시로 대조 · 1인 1코드)도 받는다
+  const JJG_LABEL = '장짜기 코드', isJjg = c => /^JANGJJAGI-/.test(c || ''), isOwn = c => isOnharu(c) || isJjg(c);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   // 종류: 온하루 코드는 ONHARU- 로 시작, 나머지는 Microsoft Store 코드
-  const kindOk = r => kind === 'all' || (kind === 'onharu') === isOnharu(r.code);
+  const kindOk = r => kind === 'all' || (kind === 'onharu' ? isOnharu(r.code) : kind === 'jangjjagi' ? isJjg(r.code) : !isOwn(r.code));
   const ko = new Intl.Collator('ko');
   const SORTS = {
     added: null,   // 서버 순서(추가한 날 → Code ID)
@@ -173,7 +176,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
     if (SORTS[sort]) shown.sort(SORTS[sort]);   // 같은 값끼리는 원래 순서 유지(안정 정렬)
     if (!shown.length) {
       list.append(el('li', 'empty', !rows.length ? '아직 코드가 없습니다. 아래 칸에 붙여 넣어 추가하세요.'
-        : !base.length ? (kind === 'onharu' ? '온하루 코드가 없습니다.' : 'Microsoft Store 코드가 없습니다.')
+        : !base.length ? (kind === 'onharu' ? '온하루 코드가 없습니다.' : kind === 'jangjjagi' ? '장짜기 코드가 없습니다.' : 'Microsoft Store 코드가 없습니다.')
         : filter === 'todo' ? '남은 코드가 없습니다.' : '아직 사용한 코드가 없습니다.'));
       return;
     }
@@ -205,7 +208,8 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
     };
     // 온하루 코드는 Microsoft 사용 창이 아니라 온하루 앱에 직접 넣는다
     if (isOnharu(r.code)) sub.insertBefore(el('span', null, '온하루 앱 설정 › 일반 › 광고 제거 › 받은 코드에 입력'), saved);
-    const go = isOnharu(r.code) ? null : el('a', 'btn', '사용하러 가기');
+    if (isJjg(r.code)) sub.insertBefore(el('span', null, '장짜기 앱 설정 › 실험실 › 받은 코드에 입력 (1.0.4 이상)'), saved);
+    const go = isOwn(r.code) ? null : el('a', 'btn', '사용하러 가기');
     if (go) { go.href = 'https://go.microsoft.com/fwlink/?LinkId=532540&mstoken=' + encodeURIComponent(r.code); go.target = '_blank'; go.rel = 'noopener'; }
     const del = el('button', 'btn del', '삭제'); del.type = 'button';
     del.onclick = async () => {
@@ -230,8 +234,8 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
   }
 
   // 붙여 넣기: 파트너 센터 내보내기(탭 구분, 머리글 있음/없음) 또는 코드만
-  // Microsoft Store 코드(XXXXX-…, 5자×5) 또는 온하루 자체 코드(ONHARU-XXXX-XXXX-XXXX-XXXX)
-  const CODE = /\bONHARU(?:-[A-Z0-9]{4}){4}\b|\b[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}\b/;
+  // Microsoft Store 코드(XXXXX-…, 5자×5) 또는 온하루 자체 코드(ONHARU-XXXX-XXXX-XXXX-XXXX) · 장짜기 코드(JANGJJAGI-XXXX-XXXX-XXXX-XXXX)
+  const CODE = /\bONHARU(?:-[A-Z0-9]{4}){4}\b|\bJANGJJAGI(?:-[A-Z0-9]{4}){4}\b|\b[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}\b/;
   const isoDate = s => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s || ''); return m && m[3] !== '0001' ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : ''; };
   function parse(text) {
     let cols = null; const out = [];
@@ -242,10 +246,10 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
       const get = k => (cols && cells.length > 1 && cols[k] != null ? cells[cols[k]] || '' : '');
       const red = get('redeemed'); let used = false, memo = get('given to');
       if (red && red !== '0') { if (/^\d+$/.test(red)) used = +red > 0; else { used = true; memo = memo || red; } }
-      if (isOnharu(m[0])) {
-        // 온하루 코드 파일: 번호<TAB>코드<TAB>(받은 사람: 이름)
+      if (isOwn(m[0])) {
+        // 온하루 · 장짜기 코드 파일: 번호<TAB>코드<TAB>(받은 사람: 이름)
         const who = cells.map(c => /^\(?\s*받은 사람\s*:\s*(.*?)\s*\)?$/.exec(c)).find(Boolean);
-        out.push({ code: m[0], code_id: /^\d+$/.test(cells[0]) ? cells[0] : '', product: ONHARU_LABEL, order_name: '', start_date: '', used: false, memo: memo || (who ? who[1] : '') });
+        out.push({ code: m[0], code_id: /^\d+$/.test(cells[0]) ? cells[0] : '', product: isJjg(m[0]) ? JJG_LABEL : ONHARU_LABEL, order_name: '', start_date: '', used: false, memo: memo || (who ? who[1] : '') });
         return;
       }
       out.push({ code: m[0], code_id: get('code id'), product: get('product name'), order_name: get('order name'), start_date: isoDate(get('start date')), used, memo });
@@ -254,7 +258,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
   }
   $('addBtn').onclick = async () => {
     const msg = $('addMsg'), got = parse($('paste').value);
-    if (!got.length) { msg.textContent = '코드를 찾지 못했습니다. XXXXX-XXXXX-XXXXX-XXXXX-XXXXX 또는 ONHARU-XXXX-XXXX-XXXX-XXXX 형태가 들어 있는지 확인해 주세요.'; return; }
+    if (!got.length) { msg.textContent = '코드를 찾지 못했습니다. XXXXX-XXXXX-XXXXX-XXXXX-XXXXX · ONHARU-XXXX-XXXX-XXXX-XXXX · JANGJJAGI-XXXX-XXXX-XXXX-XXXX 형태가 들어 있는지 확인해 주세요.'; return; }
     const uniq = [...new Map(got.map(r => [r.code, r])).values()];
     $('addBtn').disabled = true; msg.textContent = '추가하는 중…';
     try {
