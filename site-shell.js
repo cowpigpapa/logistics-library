@@ -24,6 +24,7 @@
         + '<a href="/lab/qms-dashboard">QMS 부적합 분석<small>현상×원인 대시보드 · 유형 체계 엑셀 (암호)</small></a>'
         + '<a href="/lab/training-survey">교육 만족도 대시보드<small>설문 엑셀을 올려 한 장으로 집계 · HTML 내려받기</small></a>'
         + '<a href="/lab/battery-guide">배터리 보관·취급 지침 초안<small>리튬계·나트륨이온·납축전지 보관 지침과 검토 의견 Word (암호)</small></a>'
+        + '<a href="/lab/ls-cable-cover">LS CABLE 커버지 도구<small>선적 커버지 생성·PDF·Merge 엑셀 매크로 zip (암호)</small></a>'
         + '<a href="/csat-radar">고객만족도 레이더<small>조직별 항목 점수·전년·경쟁사 비교</small></a>'
         + '<a href="/promo-codes">프로모션 코드함<small>다른 앱의 광고 제거 코드 사용 표시</small></a>'
         + '<a href="/lab/reade">ReadE<small>영어 읽기 크롬 확장 내려받기</small></a></div></details>');

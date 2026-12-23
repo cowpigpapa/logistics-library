@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LS CABLE 커버지 도구 · 실험실 · Logistics Library</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261004-01">
+<style>
+/* 실험실. LS CABLE 커버지 엑셀 도구 zip 내려받기. 파일은 암호화(QMS1 + salt 16 + iv 12 + AES-256-GCM, PBKDF2-SHA256 310k)해 두고 브라우저 안에서 푼다. 암호는 저장소에 두지 않는다. */
+:root{--bg:#eef1f4;--paper:#fff;--ink:#191919;--muted:#5d6670;--line:#d3d9df;--blue:#1f5fbf;--f:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f)}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 16px;background:#fff8e1;border-bottom:1px solid #e9d9a6;font-size:13px;color:#5c4a12}
+.lab-bar a{color:var(--blue);font-weight:700;text-decoration:none}
+.wrap{max-width:820px;margin:0 auto;padding:24px 18px 56px;display:grid;gap:14px}
+h1{margin:0;font-size:23px}
+p{margin:0}
+.muted{color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:10px}
+.pw{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:200px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:6px;font:inherit}
+button{height:38px;padding:0 16px;border:1px solid var(--blue);border-radius:6px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.file{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-top:1px solid #e6eaee}
+.file:first-of-type{border-top:0}
+.file b{display:block}
+.file small{color:var(--muted)}
+#msg{min-height:1.6em;color:#b3261e;font-size:14px}
+ul{margin:0;padding-left:20px}
+.grp{font-size:14px;font-weight:700;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="lab-bar"><a href="/">← Logistics Library</a><span>실험실 · 관리자 전용</span></div>
+<main class="wrap">
+  <h1>LS CABLE 커버지 도구</h1>
+  <p class="muted">선적 raw 데이터에서 정산 커버지를 만들고 PDF로 저장한 뒤 BL·CIPL·면장과 합치는 엑셀 매크로 도구 (2026-12-23 v3). zip 안에 엑셀 파일, pdftk 설치 파일, 설치 없이 쓰는 pdftk 포터블 zip이 들어 있습니다. 사용법은 엑셀의 README 시트에 있습니다. 파일은 암호로 잠겨 있습니다.</p>
+
+  <section class="card">
+    <div class="pw"><input type="password" id="pw" autocomplete="off" placeholder="파일 암호" aria-label="파일 암호"></div>
+    <div id="msg" role="status"></div>
+    <div class="file">
+      <div><b>LS CABLE 커버지 도구 v3</b><small>LS CABLE OS 커버지_작업용_v3.xlsm · pdftk_free-2.02-win-setup.exe · pdftk_portable_2.02.zip · 8.3 MB</small></div>
+      <button type="button" data-f="/lab/files/ls-cable-cover-tool_v3.bin" data-n="LS_CABLE_커버지도구_v3.zip">내려받기</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <b>받은 뒤 할 일</b>
+    <ul class="muted">
+      <li>zip을 풀고 엑셀 파일을 로컬 폴더에 둡니다. 원드라이브 폴더에서 직접 열지 않습니다.</li>
+      <li>pdftk는 설치 파일로 설치하거나, 설치가 막힌 PC면 pdftk_portable_2.02.zip을 C:\pdftk에 풉니다. 엑셀이 자동으로 찾습니다.</li>
+      <li>엑셀을 열고 매크로를 허용한 뒤 README 시트를 먼저 읽습니다. 버튼이 안 보이면 Alt+F8 → Create_Button을 실행합니다.</li>
+    </ul>
+  </section>
+
+</main>
+<script>
+(function () {
+  const msg = document.getElementById('msg'), pw = document.getElementById('pw');
+  async function unlock(url, pass) {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error('파일을 받지 못했습니다 (' + r.status + ')');
+    const b = new Uint8Array(await r.arrayBuffer());
+    if (new TextDecoder().decode(b.slice(0, 4)) !== 'QMS1') throw new Error('파일 형식이 맞지 않습니다');
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b.slice(4, 20), iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    try { return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(20, 32) }, key, b.slice(32)); }
+    catch (_) { throw new Error('암호가 맞지 않습니다'); }
+  }
+  document.querySelectorAll('button[data-f]').forEach(btn => btn.addEventListener('click', async () => {
+    const pass = pw.value.trim();
+    if (!pass) { msg.textContent = '파일 암호를 넣어 주세요.'; pw.focus(); return; }
+    msg.textContent = ''; btn.disabled = true;
+    try {
+      const data = await unlock(btn.dataset.f, pass);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: 'application/zip' }));
+      a.download = btn.dataset.n; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) { msg.textContent = e.message; }
+    btn.disabled = false;
+  }));
+  pw.addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('button[data-f]').click(); });
+})();
+</script>
+</body>
+</html>
